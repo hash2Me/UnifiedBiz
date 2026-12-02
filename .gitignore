@@ -7,3 +7,4 @@ backups/
 database/backup/*.sql
 *.log
 .DS_Store
+.aistudio/
