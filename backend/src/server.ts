@@ -15,6 +15,10 @@ async function start() {
 
   const app = createApp();
 
+  app.get('/erd-print', (_req, res) => {
+    res.sendFile(path.join(rootDir, 'docs/erd_printable.html'));
+  });
+
   if (env.nodeEnv !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UnifiedBiz — 3NF Entity-Relationship Diagram (Proposal Print Sheet)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --surface: #ffffff;
+      --bg: #f1f5f9;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --blue: #1d4ed8;
+      --amber: #b45309;
+      --slate-hdr: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .toolbar {
+      max-width: 1580px;
+      margin: 0 auto 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .toolbar-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .toolbar-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .sheet {
+      position: relative;
+      max-width: 1580px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sheet-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: var(--teal);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .sheet-header h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sheet-header p {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      line-height: 1.2;
+    }
+
+    .tag-pk { background: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; }
+    .tag-fk { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .tag-uk { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+    .canvas {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 24px 26px;
+      z-index: 2;
+    }
+
+    .domain-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .domain-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--teal);
+      border-left: 3px solid var(--teal);
+      padding-left: 7px;
+      margin-bottom: 2px;
+    }
+
+    .entity-card {
+      background: var(--surface);
+      border: 1.25px solid #94a3b8;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      position: relative;
+    }
+
+    .entity-title {
+      background: var(--slate-hdr);
+      border-bottom: 1.25px solid #cbd5e1;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .entity-title span.badge-count {
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .entity-cols {
+      list-style: none;
+      margin: 0;
+      padding: 4px 0;
+    }
+
+    .entity-cols li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 1.5px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      line-height: 1.38;
+    }
+
+    .col-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-type {
+      color: var(--ink-muted);
+      font-size: 8.8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #erd-wires {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .sheet-footer {
+      margin-top: 14px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      font-size: 10px;
+      color: var(--ink-muted);
+      position: relative;
+      z-index: 2;
+    }
+
+    .sheet-footer strong {
+      color: var(--ink);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 10.5px;
+    }
+
+    @page {
+      size: A3 landscape;
+      margin: 7mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .sheet {
+        max-width: none;
+        width: 100%;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div>
+      <div class="toolbar-title">UnifiedBiz — Proposal ERD Print Sheet (24 Tables · 3NF)</div>
+      <div class="toolbar-sub">Tip: Select <strong>Landscape</strong> and enable <strong>Background graphics</strong> in your browser Print dialog when saving as PDF.</div>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn" onclick="toggleCompact()">Toggle Compact Fit (A4)</button>
+      <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="erd-sheet">
+    <svg id="erd-wires" aria-hidden="true"></svg>
+
+    <header class="sheet-header">
+      <div class="sheet-brand">
+        <div class="brand-mark">UB</div>
+        <div>
+          <h1>UnifiedBiz — Entity-Relationship Diagram (3NF Relational Schema)</h1>
+          <p>MySQL 8.0 · InnoDB · utf8mb4 · 24 Normalized Tables · Stored Procedures, Triggers &amp; Views</p>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="tag tag-pk">PK</span> Primary Key</span>
+        <span class="legend-item"><span class="tag tag-fk">FK</span> Foreign Key (ON DELETE RESTRICT)</span>
+        <span class="legend-item"><span class="tag tag-uk">UK</span> Unique Key</span>
+        <span class="legend-item">──&lt; 1 : N</span>
+        <span class="legend-item">──| 1 : 1</span>
+      </div>
+    </header>
+
+    <main class="canvas" id="erd-canvas">
+      <!-- DOMAIN 1: SECURITY & AUDIT -->
+      <section class="domain-col">
+        <div class="domain-label">1. Security &amp; Audit</div>
+
+        <article class="entity-card" id="tbl-roles">
+          <div class="entity-title"><span>roles</span><span class="badge-count">PK</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>role_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>role_name</span><span class="col-type">VARCHAR(50)</span></li>
+            <li><span class="col-left">description</span><span class="col-type">VARCHAR(255)</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-permissions">
+          <div class="entity-title"><span>permissions</span><span class="badge-count">PK</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>permission_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>permission_code</span><span class="col-type">VARCHAR(80)</span></li>
+            <li><span class="col-left">module</span><span class="col-type">VARCHAR(50)</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-role_permissions">
+          <div class="entity-title"><span>role_permissions</span><span class="badge-count">M:N</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span><span class="tag tag-fk">FK</span>role_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-pk">PK</span><span class="tag tag-fk">FK</span>permission_id</span><span class="col-type">INT</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-users">
+          <div class="entity-title"><span>users</span><span class="badge-count">Auth</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>user_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>role_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>username</span><span class="col-type">VARCHAR(50)</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>email</span><span class="col-type">VARCHAR(120)</span></li>
+            <li><span class="col-left">full_name</span><span class="col-type">VARCHAR(120)</span></li>
+            <li><span class="col-left">password_hash</span><span class="col-type">VARCHAR(255)</span></li>
+            <li><span class="col-left">is_active</span><span class="col-type">TINYINT(1)</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-audit_logs">
+          <div class="entity-title"><span>audit_logs</span><span class="badge-count">Trigger</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>audit_id</span><span class="col-type">BIGINT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>user_id</span><span class="col-type">INT NULL</span></li>
+            <li><span class="col-left">table_name</span><span class="col-type">VARCHAR(64)</span></li>
+            <li><span class="col-left">record_id</span><span class="col-type">VARCHAR(64)</span></li>
+            <li><span class="col-left">action</span><span class="col-type">ENUM(I/U/D)</span></li>
+            <li><span class="col-left">old_value / new_value</span><span class="col-type">JSON</span></li>
+            <li><span class="col-left">changed_at</span><span class="col-type">TIMESTAMP</span></li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- DOMAIN 2: INVENTORY & PURCHASING -->
+      <section class="domain-col">
+        <div class="domain-label">2. Inventory &amp; Purchasing</div>
+
+        <article class="entity-card" id="tbl-categories">
+          <div class="entity-title"><span>categories</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>category_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>category_name</span><span class="col-type">VARCHAR(80)</span></li>
+            <li><span class="col-left">description</span><span class="col-type">VARCHAR(255)</span></li>
+            <li><span class="col-left">is_active</span><span class="col-type">TINYINT(1)</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-products">
+          <div class="entity-title"><span>products</span><span class="badge-count">3NF</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>product_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>category_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>sku</span><span class="col-type">VARCHAR(40)</span></li>
+            <li><span class="col-left">product_name</span><span class="col-type">VARCHAR(150)</span></li>
+            <li><span class="col-left">cost_price / sale_price</span><span class="col-type">DECIMAL(12,2)</span></li>
+            <li><span class="col-left">reorder_level</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">is_active</span><span class="col-type">TINYINT(1)</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-stock_movements">
+          <div class="entity-title"><span>stock_movements</span><span class="badge-count">Ledger</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>movement_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>product_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">movement_type</span><span class="col-type">ENUM</span></li>
+            <li><span class="col-left">quantity_change</span><span class="col-type">INT (&lt;&gt;0)</span></li>
+            <li><span class="col-left">unit_cost</span><span class="col-type">DECIMAL(12,2)</span></li>
+            <li><span class="col-left">reference_type / id</span><span class="col-type">VARCHAR/INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>created_by</span><span class="col-type">INT</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-suppliers">
+          <div class="entity-title"><span>suppliers</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>supplier_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">supplier_name</span><span class="col-type">VARCHAR(150)</span></li>
+            <li><span class="col-left">contact_person / phone</span><span class="col-type">VARCHAR</span></li>
+            <li><span class="col-left">email / address</span><span class="col-type">VARCHAR</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-purchase_orders">
+          <div class="entity-title"><span>purchase_orders</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>purchase_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>po_number</span><span class="col-type">VARCHAR(30)</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>supplier_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">purchase_date / status</span><span class="col-type">DATE / ENUM</span></li>
+            <li><span class="col-left">total_amount / paid</span><span class="col-type">DECIMAL(14,2)</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>created_by</span><span class="col-type">INT</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-purchase_details">
+          <div class="entity-title"><span>purchase_details</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>purchase_detail_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>purchase_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>product_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">quantity / unit_cost</span><span class="col-type">INT / DEC</span></li>
+            <li><span class="col-left">line_total</span><span class="col-type">DECIMAL(14,2)</span></li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- DOMAIN 3: SALES & RECEIVABLES -->
+      <section class="domain-col">
+        <div class="domain-label">3. Sales &amp; Receivables</div>
+
+        <article class="entity-card" id="tbl-customers">
+          <div class="entity-title"><span>customers</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>customer_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">customer_name</span><span class="col-type">VARCHAR(150)</span></li>
+            <li><span class="col-left">email / phone</span><span class="col-type">VARCHAR</span></li>
+            <li><span class="col-left">credit_limit</span><span class="col-type">DECIMAL(14,2)</span></li>
+            <li><span class="col-left">is_active</span><span class="col-type">TINYINT(1)</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-sales_invoices">
+          <div class="entity-title"><span>sales_invoices</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>invoice_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>invoice_number</span><span class="col-type">VARCHAR(30)</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>customer_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">invoice_date / due_date</span><span class="col-type">DATE</span></li>
+            <li><span class="col-left">subtotal / discount / tax</span><span class="col-type">DECIMAL(14,2)</span></li>
+            <li><span class="col-left">total_amount / paid</span><span class="col-type">DECIMAL(14,2)</span></li>
+            <li><span class="col-left">status</span><span class="col-type">ENUM</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>created_by</span><span class="col-type">INT</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-sales_details">
+          <div class="entity-title"><span>sales_details</span><span class="badge-count">Snapshot</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>sales_detail_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>invoice_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>product_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">quantity</span><span class="col-type">INT (&gt;0)</span></li>
+            <li><span class="col-left">unit_price</span><span class="col-type">DECIMAL(12,2)</span></li>
+            <li><span class="col-left">discount_percent</span><span class="col-type">DECIMAL(5,2)</span></li>
+            <li><span class="col-left">line_total</span><span class="col-type">DECIMAL(14,2)</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-payments">
+          <div class="entity-title"><span>payments</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>payment_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>payment_number</span><span class="col-type">VARCHAR(30)</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>invoice_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>customer_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">payment_date / method</span><span class="col-type">DATE / ENUM</span></li>
+            <li><span class="col-left">amount</span><span class="col-type">DECIMAL(14,2)</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>created_by</span><span class="col-type">INT</span></li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- DOMAIN 4: HUMAN RESOURCES & PAYROLL -->
+      <section class="domain-col">
+        <div class="domain-label">4. HR &amp; Payroll</div>
+
+        <article class="entity-card" id="tbl-departments">
+          <div class="entity-title"><span>departments</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>department_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>department_name</span><span class="col-type">VARCHAR(80)</span></li>
+            <li><span class="col-left">is_active</span><span class="col-type">TINYINT(1)</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-employees">
+          <div class="entity-title"><span>employees</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>employee_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>employee_code</span><span class="col-type">VARCHAR(30)</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>department_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">full_name / designation</span><span class="col-type">VARCHAR</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>email</span><span class="col-type">VARCHAR(120)</span></li>
+            <li><span class="col-left">hire_date / is_active</span><span class="col-type">DATE / TINYINT</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-attendance">
+          <div class="entity-title"><span>attendance</span><span class="badge-count">UQ</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>attendance_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span><span class="tag tag-fk">FK</span>employee_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>attendance_date</span><span class="col-type">DATE</span></li>
+            <li><span class="col-left">status</span><span class="col-type">ENUM(P/A/L/Lt)</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>recorded_by</span><span class="col-type">INT</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-employee_loans">
+          <div class="entity-title"><span>employee_loans</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>loan_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>employee_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">principal / installment</span><span class="col-type">DECIMAL(12,2)</span></li>
+            <li><span class="col-left">remaining_balance</span><span class="col-type">DECIMAL(12,2)</span></li>
+            <li><span class="col-left">status</span><span class="col-type">ENUM</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-salary_structures">
+          <div class="entity-title"><span>salary_structures</span><span class="badge-count">1:1</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>structure_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span><span class="tag tag-fk">FK</span>employee_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">basic_salary</span><span class="col-type">DECIMAL(12,2)</span></li>
+            <li><span class="col-left">house / trans / med</span><span class="col-type">DECIMAL(12,2)</span></li>
+            <li><span class="col-left">tax_rate</span><span class="col-type">DECIMAL(5,4)</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-bonuses_deductions">
+          <div class="entity-title"><span>bonuses &amp; deductions</span><span class="badge-count">2 Tbl</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>bonus_id / deduction_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>employee_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">pay_month / amount</span><span class="col-type">CHAR(7) / DEC</span></li>
+            <li><span class="col-left">reason / created_by</span><span class="col-type">VARCHAR / FK</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-payroll">
+          <div class="entity-title"><span>payroll</span><span class="badge-count">UQ</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>payroll_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span><span class="tag tag-fk">FK</span>employee_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>pay_month</span><span class="col-type">CHAR(7)</span></li>
+            <li><span class="col-left">basic / allow / bonuses</span><span class="col-type">DECIMAL(12,2)</span></li>
+            <li><span class="col-left">abs / ded / loan / tax</span><span class="col-type">DECIMAL(12,2)</span></li>
+            <li><span class="col-left">gross_salary / net_salary</span><span class="col-type">DECIMAL(12,2)</span></li>
+            <li><span class="col-left">status (draft/appr/lock)</span><span class="col-type">ENUM</span></li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- DOMAIN 5: DOUBLE-ENTRY ACCOUNTING -->
+      <section class="domain-col">
+        <div class="domain-label">5. General Ledger Accounting</div>
+
+        <article class="entity-card" id="tbl-accounts">
+          <div class="entity-title"><span>accounts</span><span class="badge-count">Tree</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>account_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>account_code</span><span class="col-type">VARCHAR(20)</span></li>
+            <li><span class="col-left">account_name</span><span class="col-type">VARCHAR(120)</span></li>
+            <li><span class="col-left">account_type</span><span class="col-type">ENUM(5 types)</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>parent_account_id</span><span class="col-type">INT NULL</span></li>
+            <li><span class="col-left">is_active</span><span class="col-type">TINYINT(1)</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-expenses">
+          <div class="entity-title"><span>expenses</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>expense_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>expense_number</span><span class="col-type">VARCHAR(30)</span></li>
+            <li><span class="col-left">expense_date</span><span class="col-type">DATE</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>expense_account_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>payment_account_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">amount / vendor_name</span><span class="col-type">DEC / VARCHAR</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>created_by</span><span class="col-type">INT</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-journal_entries">
+          <div class="entity-title"><span>journal_entries</span><span class="badge-count">Header</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>journal_entry_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-uk">UK</span>entry_number</span><span class="col-type">VARCHAR(30)</span></li>
+            <li><span class="col-left">entry_date</span><span class="col-type">DATE</span></li>
+            <li><span class="col-left">reference_type / id</span><span class="col-type">VARCHAR / INT</span></li>
+            <li><span class="col-left">description</span><span class="col-type">VARCHAR(255)</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>created_by</span><span class="col-type">INT</span></li>
+          </ul>
+        </article>
+
+        <article class="entity-card" id="tbl-journal_entry_details">
+          <div class="entity-title"><span>journal_entry_details</span><span class="badge-count">Dr=Cr</span></div>
+          <ul class="entity-cols">
+            <li><span class="col-left"><span class="tag tag-pk">PK</span>journal_detail_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>journal_entry_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left"><span class="tag tag-fk">FK</span>account_id</span><span class="col-type">INT</span></li>
+            <li><span class="col-left">debit</span><span class="col-type">DECIMAL(14,2)</span></li>
+            <li><span class="col-left">credit</span><span class="col-type">DECIMAL(14,2)</span></li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <footer class="sheet-footer">
+      <div>
+        <strong>3NF Normalization</strong>
+        Stock on hand is derived from immutable <code>stock_movements</code>; customer balances derive from invoices minus payments.
+      </div>
+      <div>
+        <strong>Referential &amp; Financial Integrity</strong>
+        Financial links enforce <code>ON DELETE RESTRICT</code>; <code>sales_details.unit_price</code> preserves historical sale pricing.
+      </div>
+      <div>
+        <strong>Double-Entry &amp; Triggers</strong>
+        <code>journal_entry_details</code> enforces single-sided lines; triggers block negative stock &amp; locked payroll edits.
+      </div>
+      <div>
+        <strong>Stored Procedures &amp; Views</strong>
+        7 ACID stored procedures (with <code>FOR UPDATE</code> row locks) + 6 reporting views + JSON <code>audit_logs</code>.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const RELATIONS = [
+      // Security & Audit
+      ['tbl-roles', 'tbl-users', '1:N'],
+      ['tbl-roles', 'tbl-role_permissions', '1:N'],
+      ['tbl-permissions', 'tbl-role_permissions', '1:N'],
+      ['tbl-users', 'tbl-audit_logs', '1:N'],
+      // Inventory & Purchasing
+      ['tbl-categories', 'tbl-products', '1:N'],
+      ['tbl-products', 'tbl-stock_movements', '1:N'],
+      ['tbl-suppliers', 'tbl-purchase_orders', '1:N'],
+      ['tbl-purchase_orders', 'tbl-purchase_details', '1:N'],
+      ['tbl-products', 'tbl-purchase_details', '1:N'],
+      // Sales & Receivables
+      ['tbl-customers', 'tbl-sales_invoices', '1:N'],
+      ['tbl-sales_invoices', 'tbl-sales_details', '1:N'],
+      ['tbl-products', 'tbl-sales_details', '1:N'],
+      ['tbl-sales_invoices', 'tbl-payments', '1:N'],
+      ['tbl-customers', 'tbl-payments', '1:N'],
+      // HR & Payroll
+      ['tbl-departments', 'tbl-employees', '1:N'],
+      ['tbl-employees', 'tbl-attendance', '1:N'],
+      ['tbl-employees', 'tbl-employee_loans', '1:N'],
+      ['tbl-employees', 'tbl-salary_structures', '1:1'],
+      ['tbl-employees', 'tbl-bonuses_deductions', '1:N'],
+      ['tbl-employees', 'tbl-payroll', '1:N'],
+      // Accounting
+      ['tbl-accounts', 'tbl-expenses', '1:N'],
+      ['tbl-accounts', 'tbl-journal_entry_details', '1:N'],
+      ['tbl-journal_entries', 'tbl-journal_entry_details', '1:N'],
+    ];
+
+    function drawWires() {
+      const sheet = document.getElementById('erd-sheet');
+      const svg = document.getElementById('erd-wires');
+      const sr = sheet.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${sr.width} ${sr.height}`);
+      svg.innerHTML = '';
+
+      RELATIONS.forEach(([fromId, toId, card], idx) => {
+        const a = document.getElementById(fromId);
+        const b = document.getElementById(toId);
+        if (!a || !b) return;
+        const ar = a.getBoundingClientRect();
+        const br = b.getBoundingClientRect();
+
+        const ax = ar.left - sr.left + ar.width / 2;
+        const ay = ar.top - sr.top + ar.height / 2;
+        const bx = br.left - sr.left + br.width / 2;
+        const by = br.top - sr.top + br.height / 2;
+
+        let x1, y1, x2, y2, d;
+        const sameCol = Math.abs(ax - bx) < 40;
+
+        if (sameCol) {
+          const offset = (idx % 2 === 0 ? 1 : -1) * 10;
+          const goDown = ay < by;
+          x1 = ax + offset;
+          y1 = goDown ? (ar.bottom - sr.top) : (ar.top - sr.top);
+          x2 = bx + offset;
+          y2 = goDown ? (br.top - sr.top) : (br.bottom - sr.top);
+          const midY = (y1 + y2) / 2;
+          d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+        } else {
+          const leftToRight = ax < bx;
+          x1 = leftToRight ? (ar.right - sr.left) : (ar.left - sr.left);
+          y1 = ay;
+          x2 = leftToRight ? (br.left - sr.left) : (br.right - sr.left);
+          y2 = by;
+          const dx = Math.abs(x2 - x1) * 0.45;
+          const c1x = leftToRight ? x1 + dx : x1 - dx;
+          const c2x = leftToRight ? x2 - dx : x2 + dx;
+          d = `M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}`;
+        }
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', card === '1:1' ? '#0f766e' : '#94a3b8');
+        path.setAttribute('stroke-width', '1.3');
+        path.setAttribute('stroke-opacity', '0.72');
+        svg.appendChild(path);
+
+        // Endpoint marker (circle on parent, crow-tick on child)
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('cx', x1);
+        dot.setAttribute('cy', y1);
+        dot.setAttribute('r', '2.5');
+        dot.setAttribute('fill', '#0f766e');
+        svg.appendChild(dot);
+
+        const endDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        endDot.setAttribute('cx', x2);
+        endDot.setAttribute('cy', y2);
+        endDot.setAttribute('r', '2.5');
+        endDot.setAttribute('fill', card === '1:1' ? '#0f766e' : '#1d4ed8');
+        svg.appendChild(endDot);
+      });
+    }
+
+    let compact = false;
+    function toggleCompact() {
+      compact = !compact;
+      document.getElementById('erd-sheet').style.zoom = compact ? '0.82' : '1';
+      setTimeout(drawWires, 50);
+    }
+
+    window.addEventListener('load', () => setTimeout(drawWires, 120));
+    window.addEventListener('resize', drawWires);
+    window.addEventListener('beforeprint', drawWires);
+  </script>
+</body>
+</html>
