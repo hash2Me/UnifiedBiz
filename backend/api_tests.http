@@ -1,0 +1,100 @@
+### UnifiedBiz API Test Suite (REST Client / VS Code .http format)
+@baseUrl = http://127.0.0.1:3000/api
+
+### 1. Health Check
+GET {{baseUrl}}/health
+
+### 2. Login as Admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@unifiedbiz.local",
+  "password": "Admin@123"
+}
+
+### 3. Get Dashboard Summary
+GET {{baseUrl}}/dashboard
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 4. List Products (vw_current_stock)
+GET {{baseUrl}}/products
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 5. Create Sales Invoice via sp_create_sales_invoice (Expect 201)
+POST {{baseUrl}}/sales
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "customer_id": 1,
+  "invoice_date": "2026-12-01",
+  "due_date": "2026-12-31",
+  "discount_amount": 0,
+  "tax_rate": 0.05,
+  "notes": "API test invoice",
+  "items": [{ "product_id": 1, "quantity": 1, "unit_price": 26500, "discount_percent": 0 }],
+  "initial_paid": 10000,
+  "payment_method": "bank_transfer"
+}
+
+### 6. Oversell Rejection Test (Expect 400 BUSINESS_RULE_VIOLATION)
+POST {{baseUrl}}/sales
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "customer_id": 1,
+  "invoice_date": "2026-12-01",
+  "due_date": "2026-12-31",
+  "discount_amount": 0,
+  "tax_rate": 0.05,
+  "notes": "Oversell should fail",
+  "items": [{ "product_id": 4, "quantity": 999, "unit_price": 31500 }],
+  "initial_paid": 0,
+  "payment_method": "cash"
+}
+
+### 7. Unbalanced Journal Entry Rejection Test (Expect 400)
+POST {{baseUrl}}/journal-entries
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "entry_date": "2026-12-01",
+  "description": "Unbalanced test",
+  "lines": [
+    { "account_code": "1000", "debit": 5000, "credit": 0 },
+    { "account_code": "4000", "debit": 0, "credit": 3000 }
+  ]
+}
+
+### 8. Duplicate Strict Attendance Rejection Test (Expect 409 DUPLICATE_ENTRY)
+POST {{baseUrl}}/attendance
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "employee_id": 1,
+  "attendance_date": "2026-11-02",
+  "status": "present",
+  "strictInsert": true
+}
+
+### 9. Generate Monthly Payroll (sp_generate_monthly_payroll)
+POST {{baseUrl}}/payroll/generate
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "pay_month": "2026-12"
+}
+
+### 10. Trial Balance Report (sp_trial_balance)
+GET {{baseUrl}}/reports/trial-balance?from=2026-01-01&to=2026-12-31
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 11. Audit Log Inspection
+GET {{baseUrl}}/audit-logs
+Authorization: Bearer {{loginAdmin.response.body.token}}
