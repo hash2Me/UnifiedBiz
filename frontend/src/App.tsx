@@ -9,6 +9,7 @@ import { AuditLogPage, UsersRolesPage } from './pages/AdminPages.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
 import { NoPermissionPage, NotFoundPage } from './pages/GuardPages.tsx';
 import { ProductsPage, StockPage } from './pages/InventoryPages.tsx';
+import { LandingPage } from './pages/LandingPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import {
   AttendancePage,
@@ -37,20 +38,25 @@ function PermissionGuard({ permission, children }: { permission: string; childre
   return <>{children}</>;
 }
 
+function HomeRoute() {
+  const { user } = useAuth();
+  if (!user) {
+    return <LandingPage />;
+  }
+  return (
+    <AppLayout>
+      <PermissionGuard permission="dashboard.view">
+        <DashboardPage />
+      </PermissionGuard>
+    </AppLayout>
+  );
+}
+
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route
-        path="/"
-        element={
-          <ProtectedShell>
-            <PermissionGuard permission="dashboard.view">
-              <DashboardPage />
-            </PermissionGuard>
-          </ProtectedShell>
-        }
-      />
+      <Route path="/" element={<HomeRoute />} />
       <Route
         path="/sales/invoices"
         element={
