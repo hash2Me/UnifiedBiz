@@ -279,7 +279,7 @@ export const dataService = {
     return [...mirrorDb.categories].sort((a, b) => a.category_name.localeCompare(b.category_name));
   },
 
-  async createCategory(input: { category_name: string; description?: string }) {
+  async createCategory(input: { category_name: string; sub_category?: string; description?: string }) {
     if (!input.category_name?.trim()) throw new AppError('Category name is required.', 400);
     if (isUsingMySql()) {
       return withMySql(null, async (conn) => {
@@ -298,6 +298,7 @@ export const dataService = {
     const rec = {
       category_id: mirrorDb.categories.length + 10,
       category_name: input.category_name.trim(),
+      sub_category: input.sub_category?.trim() || '',
       description: input.description?.trim() || '',
       is_active: 1,
     };
@@ -319,6 +320,8 @@ export const dataService = {
         return {
           ...p,
           category_name: cat?.category_name || '',
+          sub_category: p.sub_category || cat?.sub_category || '',
+          supplier_name: p.supplier_name || '',
           current_stock,
           stock_value: Math.round(current_stock * p.cost_price * 100) / 100,
         };
@@ -328,6 +331,8 @@ export const dataService = {
 
   async createProduct(userId: number, input: {
     category_id: number;
+    sub_category?: string;
+    supplier_name?: string;
     sku: string;
     product_name: string;
     unit?: string;
@@ -380,6 +385,8 @@ export const dataService = {
     const prod = {
       product_id: productId,
       category_id: Number(input.category_id),
+      sub_category: input.sub_category?.trim() || '',
+      supplier_name: input.supplier_name?.trim() || '',
       sku,
       product_name: input.product_name.trim(),
       unit: input.unit?.trim() || 'pcs',
@@ -413,6 +420,8 @@ export const dataService = {
 
   async updateProduct(userId: number, productId: number, input: Partial<{
     category_id: number;
+    sub_category: string;
+    supplier_name: string;
     product_name: string;
     unit: string;
     cost_price: number;
@@ -453,6 +462,8 @@ export const dataService = {
     if (!prod) throw new AppError('Product not found.', 404, 'NOT_FOUND');
     const oldVal = { sku: prod.sku, product_name: prod.product_name, cost_price: prod.cost_price, sale_price: prod.sale_price, reorder_level: prod.reorder_level, is_active: prod.is_active };
     if (input.category_id !== undefined) prod.category_id = Number(input.category_id);
+    if (input.sub_category !== undefined) prod.sub_category = input.sub_category.trim();
+    if (input.supplier_name !== undefined) prod.supplier_name = input.supplier_name.trim();
     if (input.product_name !== undefined) prod.product_name = input.product_name.trim();
     if (input.unit !== undefined) prod.unit = input.unit.trim();
     if (input.cost_price !== undefined) prod.cost_price = Number(input.cost_price);

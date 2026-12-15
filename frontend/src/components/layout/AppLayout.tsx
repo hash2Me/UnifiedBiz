@@ -62,8 +62,8 @@ const NAV_GROUPS: NavGroup[] = [
   {
     section: 'Inventory',
     items: [
-      { label: 'Products & Categories', to: '/inventory/products', permission: 'inventory.view', icon: Package },
-      { label: 'Stock Ledger', to: '/inventory/stock', permission: 'inventory.view', icon: Boxes },
+      { label: 'Products & Catalog', to: '/inventory/products', permission: 'inventory.view', icon: Package },
+      { label: 'Stock Ledger', to: '/inventory/stock', permission: 'inventory.manage', icon: Boxes },
     ],
   },
   {

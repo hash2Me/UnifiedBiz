@@ -21,9 +21,19 @@ inventoryRouter.post('/categories', requireAuth, requirePermission('inventory.ma
   }
 });
 
-inventoryRouter.get('/products', requireAuth, requirePermission('inventory.view'), async (_req, res, next) => {
+inventoryRouter.get('/products', requireAuth, requirePermission('inventory.view'), async (req: AuthenticatedRequest, res, next) => {
   try {
-    res.json(await dataService.listProducts());
+    const products = await dataService.listProducts();
+    const canSeeCost =
+      req.user?.permissions.includes('inventory.manage') ||
+      req.user?.permissions.includes('accounting.view');
+    if (!canSeeCost) {
+      res.json(
+        (products as Array<Record<string, unknown>>).map(({ cost_price: _cp, stock_value: _sv, reorder_level: _rl, ...rest }) => rest),
+      );
+      return;
+    }
+    res.json(products);
   } catch (err) {
     next(err);
   }

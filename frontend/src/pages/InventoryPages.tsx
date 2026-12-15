@@ -21,6 +21,7 @@ import { formatCurrency, formatDate } from '../utils/format.ts';
 interface Category {
   category_id: number;
   category_name: string;
+  sub_category?: string;
   description: string;
   is_active: number;
 }
@@ -29,6 +30,8 @@ interface Product {
   product_id: number;
   category_id: number;
   category_name: string;
+  sub_category?: string;
+  supplier_name?: string;
   sku: string;
   product_name: string;
   unit: string;
@@ -67,6 +70,7 @@ export function ProductsPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [catFilter, setCatFilter] = useState('all');
+  const [subCatFilter, setSubCatFilter] = useState('all');
   const [stockFilter, setStockFilter] = useState('all');
 
   // Product SlideOver
@@ -75,6 +79,8 @@ export function ProductsPage() {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     category_id: '',
+    sub_category: '',
+    supplier_name: '',
     sku: '',
     product_name: '',
     unit: 'pcs',
@@ -87,7 +93,7 @@ export function ProductsPage() {
 
   // Category SlideOver
   const [openCatForm, setOpenCatForm] = useState(false);
-  const [catForm, setCatForm] = useState({ category_name: '', description: '' });
+  const [catForm, setCatForm] = useState({ category_name: '', sub_category: '', description: '' });
   const [savingCat, setSavingCat] = useState(false);
 
   // Deactivate Confirm
@@ -114,21 +120,33 @@ export function ProductsPage() {
     loadData();
   }, [loadData]);
 
+  const subCategories = useMemo(() => {
+    const set = new Set<string>();
+    products.forEach((p) => {
+      if (catFilter !== 'all' && String(p.category_id) !== catFilter) return;
+      if (p.sub_category?.trim()) set.add(p.sub_category.trim());
+    });
+    return Array.from(set).sort();
+  }, [products, catFilter]);
+
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
       if (catFilter !== 'all' && String(p.category_id) !== catFilter) return false;
+      if (subCatFilter !== 'all' && (p.sub_category || '').trim() !== subCatFilter) return false;
       if (stockFilter === 'low' && !(p.is_active === 1 && p.current_stock <= p.reorder_level)) return false;
       if (stockFilter === 'inactive' && p.is_active === 1) return false;
       if (stockFilter === 'active' && p.is_active !== 1) return false;
       return true;
     });
-  }, [products, catFilter, stockFilter]);
+  }, [products, catFilter, subCatFilter, stockFilter]);
 
   const openNewProduct = () => {
     setEditing(null);
     setFormError('');
     setForm({
       category_id: categories[0] ? String(categories[0].category_id) : '',
+      sub_category: '',
+      supplier_name: '',
       sku: '',
       product_name: '',
       unit: 'pcs',
@@ -145,6 +163,8 @@ export function ProductsPage() {
     setFormError('');
     setForm({
       category_id: String(p.category_id),
+      sub_category: p.sub_category || '',
+      supplier_name: p.supplier_name || '',
       sku: p.sku,
       product_name: p.product_name,
       unit: p.unit,
@@ -175,6 +195,8 @@ export function ProductsPage() {
           method: 'PUT',
           body: JSON.stringify({
             category_id: Number(form.category_id),
+            sub_category: form.sub_category.trim(),
+            supplier_name: form.supplier_name.trim(),
             product_name: form.product_name.trim(),
             unit: form.unit.trim() || 'pcs',
             cost_price: Number(form.cost_price),
@@ -188,6 +210,8 @@ export function ProductsPage() {
           method: 'POST',
           body: JSON.stringify({
             category_id: Number(form.category_id),
+            sub_category: form.sub_category.trim(),
+            supplier_name: form.supplier_name.trim(),
             sku: form.sku.trim().toUpperCase(),
             product_name: form.product_name.trim(),
             unit: form.unit.trim() || 'pcs',
@@ -218,7 +242,7 @@ export function ProductsPage() {
         body: JSON.stringify(catForm),
       });
       showToast('success', 'Category created.');
-      setCatForm({ category_name: '', description: '' });
+      setCatForm({ category_name: '', sub_category: '', description: '' });
       setOpenCatForm(false);
       await loadData();
     } catch (err) {
@@ -263,9 +287,19 @@ export function ProductsPage() {
       render: (r) => (
         <div>
           <div style={{ fontWeight: 500 }}>{r.product_name}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{r.category_name}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+            {r.category_name}
+            {r.sub_category ? ` · ${r.sub_category}` : ''}
+          </div>
         </div>
       ),
+    },
+    {
+      key: 'supplier_name',
+      header: 'Supplier',
+      sortable: true,
+      sortValue: (r) => r.supplier_name || '',
+      render: (r) => <span>{r.supplier_name || '—'}</span>,
     },
     ...(canSeeCost
       ? [
@@ -381,8 +415,12 @@ export function ProductsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Products & Categories</h1>
-          <p className="page-subtitle">Real-time SKU valuation computed from immutable stock movement ledgers</p>
+          <h1 className="page-title">{canSeeCost ? 'Products & Categories' : 'Product Catalog'}</h1>
+          <p className="page-subtitle">
+            {canSeeCost
+              ? 'Real-time SKU valuation computed from immutable stock movement ledgers'
+              : 'Browse products, categories, sub-categories, and suppliers'}
+          </p>
         </div>
         {canManage && (
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -396,33 +434,53 @@ export function ProductsPage() {
         )}
       </div>
 
-      <Tabs
-        tabs={[
-          { key: 'products', label: `Products (${products.length})` },
-          { key: 'categories', label: `Categories (${categories.length})` },
-        ]}
-        active={tab}
-        onChange={(k) => setTab(k as 'products' | 'categories')}
-      />
+      {canSeeCost && (
+        <Tabs
+          tabs={[
+            { key: 'products', label: `Products (${products.length})` },
+            { key: 'categories', label: `Categories (${categories.length})` },
+          ]}
+          active={tab}
+          onChange={(k) => setTab(k as 'products' | 'categories')}
+        />
+      )}
 
-      {tab === 'products' ? (
+      {tab === 'products' || !canSeeCost ? (
         <DataTable
           rows={filteredProducts}
           columns={productColumns}
           loading={loading}
-          searchPlaceholder="Search by SKU or product name..."
-          searchKeys={[(r) => r.sku, (r) => r.product_name, (r) => r.category_name]}
+          searchPlaceholder="Search by SKU, product, sub-category, or supplier..."
+          searchKeys={[
+            (r) => r.sku,
+            (r) => r.product_name,
+            (r) => r.category_name,
+            (r) => r.sub_category || '',
+            (r) => r.supplier_name || '',
+          ]}
           renderCard={(r) => {
-            const isLow = r.is_active === 1 && r.current_stock <= r.reorder_level;
+            const isLow = canSeeCost && r.is_active === 1 && r.current_stock <= r.reorder_level;
+            const outOfStock = r.current_stock <= 0;
             return (
               <>
                 <div className="entity-card-header">
                   <div>
                     <div className="entity-card-title">{r.product_name}</div>
-                    <div className="entity-card-subtitle num">{r.sku} · {r.category_name}</div>
+                    <div className="entity-card-subtitle num">
+                      {r.sku} · {r.category_name}
+                      {r.sub_category ? ` / ${r.sub_category}` : ''}
+                    </div>
                   </div>
-                  <Badge variant={r.is_active !== 1 ? 'neutral' : isLow ? 'danger' : 'success'}>
-                    {r.is_active !== 1 ? 'Inactive' : isLow ? 'Low Stock' : 'In Stock'}
+                  <Badge variant={r.is_active !== 1 ? 'neutral' : isLow || outOfStock ? 'danger' : 'success'}>
+                    {r.is_active !== 1
+                      ? 'Inactive'
+                      : canSeeCost
+                        ? isLow
+                          ? 'Low Stock'
+                          : 'In Stock'
+                        : outOfStock
+                          ? 'Out of Stock'
+                          : 'Available'}
                   </Badge>
                 </div>
                 <div className="entity-card-metrics">
@@ -431,15 +489,15 @@ export function ProductsPage() {
                     <div className="entity-card-metric-value num">{formatCurrency(r.sale_price, currency)}</div>
                   </div>
                   <div>
-                    <div className="entity-card-metric-label">On Hand</div>
-                    <div className="entity-card-metric-value num">{r.current_stock} {r.unit}</div>
+                    <div className="entity-card-metric-label">Supplier</div>
+                    <div className="entity-card-metric-value">{r.supplier_name || '—'}</div>
                   </div>
                 </div>
                 <div className="entity-card-footer">
                   <span className="num">
                     {canSeeCost
-                      ? `Value: ${formatCurrency(r.current_stock * r.cost_price, currency)}`
-                      : `Reorder at: ${r.reorder_level} ${r.unit}`}
+                      ? `Stock: ${r.current_stock} ${r.unit} · Value: ${formatCurrency(r.current_stock * r.cost_price, currency)}`
+                      : `Available: ${r.current_stock} ${r.unit}`}
                   </span>
                   {canManage && (
                     <div style={{ display: 'inline-flex', gap: '4px' }}>
@@ -461,7 +519,10 @@ export function ProductsPage() {
             <>
               <select
                 value={catFilter}
-                onChange={(e) => setCatFilter(e.target.value)}
+                onChange={(e) => {
+                  setCatFilter(e.target.value);
+                  setSubCatFilter('all');
+                }}
                 className="field-control"
                 style={{ width: 'auto', minHeight: '34px', fontSize: '13px' }}
                 aria-label="Filter by category"
@@ -473,6 +534,22 @@ export function ProductsPage() {
                   </option>
                 ))}
               </select>
+              {subCategories.length > 0 && (
+                <select
+                  value={subCatFilter}
+                  onChange={(e) => setSubCatFilter(e.target.value)}
+                  className="field-control"
+                  style={{ width: 'auto', minHeight: '34px', fontSize: '13px' }}
+                  aria-label="Filter by sub-category"
+                >
+                  <option value="all">All Sub-Categories</option>
+                  {subCategories.map((sc) => (
+                    <option key={sc} value={sc}>
+                      {sc}
+                    </option>
+                  ))}
+                </select>
+              )}
               <select
                 value={stockFilter}
                 onChange={(e) => setStockFilter(e.target.value)}
@@ -542,19 +619,34 @@ export function ProductsPage() {
               {formError}
             </div>
           )}
-          <Select
-            label="Category"
-            required
-            value={form.category_id}
-            onChange={(e) => setForm({ ...form, category_id: e.target.value })}
-          >
-            <option value="">Select category...</option>
-            {categories.map((c) => (
-              <option key={c.category_id} value={String(c.category_id)}>
-                {c.category_name}
-              </option>
-            ))}
-          </Select>
+          <div className="grid-2">
+            <Select
+              label="Category"
+              required
+              value={form.category_id}
+              onChange={(e) => setForm({ ...form, category_id: e.target.value })}
+            >
+              <option value="">Select category...</option>
+              {categories.map((c) => (
+                <option key={c.category_id} value={String(c.category_id)}>
+                  {c.category_name}
+                </option>
+              ))}
+            </Select>
+            <Input
+              label="Sub-Category (Optional)"
+              value={form.sub_category}
+              onChange={(e) => setForm({ ...form, sub_category: e.target.value })}
+              placeholder="e.g. Routers, Laptops"
+            />
+          </div>
+
+          <Input
+            label="Supplier Name (Optional)"
+            value={form.supplier_name}
+            onChange={(e) => setForm({ ...form, supplier_name: e.target.value })}
+            placeholder="e.g. Apex Tech Distributors"
+          />
 
           <div className="grid-2">
             <Input
@@ -651,6 +743,12 @@ export function ProductsPage() {
             value={catForm.category_name}
             onChange={(e) => setCatForm({ ...catForm, category_name: e.target.value })}
             placeholder="e.g. Networking Hardware"
+          />
+          <Input
+            label="Sub-Category (Optional)"
+            value={catForm.sub_category}
+            onChange={(e) => setCatForm({ ...catForm, sub_category: e.target.value })}
+            placeholder="e.g. Routers & Switches"
           />
           <Textarea
             label="Description"

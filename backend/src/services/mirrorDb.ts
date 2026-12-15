@@ -30,6 +30,7 @@ export interface UserRecord {
 export interface CategoryRecord {
   category_id: number;
   category_name: string;
+  sub_category?: string;
   description: string;
   is_active: number;
 }
@@ -37,6 +38,8 @@ export interface CategoryRecord {
 export interface ProductRecord {
   product_id: number;
   category_id: number;
+  sub_category?: string;
+  supplier_name?: string;
   sku: string;
   product_name: string;
   unit: string;
@@ -924,7 +927,7 @@ class MirrorDatabase {
     grant(2, ['dashboard.view', 'inventory.view', 'inventory.manage', 'purchasing.view', 'purchasing.manage', 'sales.view', 'sales.manage', 'reports.view']);
     grant(3, ['dashboard.view', 'hr.view', 'hr.manage', 'payroll.view', 'payroll.manage', 'reports.view']);
     grant(4, ['dashboard.view', 'sales.view', 'purchasing.view', 'payroll.view', 'accounting.view', 'accounting.manage', 'reports.view']);
-    grant(5, ['dashboard.view', 'inventory.view', 'sales.view', 'purchasing.view', 'reports.view']);
+    grant(5, ['inventory.view']);
 
     this.users = [
       { user_id: 1, role_id: 1, username: 'admin', email: 'admin@unifiedbiz.local', full_name: 'Amina Farooq', password_hash: '$2b$10$NHxOV4BRswx3hmM52EgTL.lx7CeTjrSMr3r1VRK1nY5j3RyXvf.Ki', is_active: 1, created_at: '2026-11-01T09:00:00Z' },
@@ -962,23 +965,23 @@ class MirrorDatabase {
     });
 
     this.categories = [
-      { category_id: 1, category_name: 'Networking', description: 'Enterprise routers, switches, and access points', is_active: 1 },
-      { category_id: 2, category_name: 'Storage', description: 'SSDs, NAS drives, and backup arrays', is_active: 1 },
-      { category_id: 3, category_name: 'Computing', description: 'Workstations, laptops, and mini servers', is_active: 1 },
-      { category_id: 4, category_name: 'Accessories', description: 'Docks, UPS units, and structured cabling', is_active: 1 },
+      { category_id: 1, category_name: 'Networking', sub_category: 'Routers & Switches', description: 'Enterprise routers, switches, and access points', is_active: 1 },
+      { category_id: 2, category_name: 'Storage', sub_category: 'SSDs & NAS', description: 'SSDs, NAS drives, and backup arrays', is_active: 1 },
+      { category_id: 3, category_name: 'Computing', sub_category: 'Workstations & Laptops', description: 'Workstations, laptops, and mini servers', is_active: 1 },
+      { category_id: 4, category_name: 'Accessories', sub_category: 'Docks, UPS & Cabling', description: 'Docks, UPS units, and structured cabling', is_active: 1 },
     ];
 
     this.products = [
-      { product_id: 1, category_id: 1, sku: 'NET-RTR-01', product_name: 'Enterprise Gigabit Router X4', unit: 'pcs', cost_price: 18500, sale_price: 26500, reorder_level: 8, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
-      { product_id: 2, category_id: 1, sku: 'NET-SWT-24', product_name: '24-Port Managed PoE Switch', unit: 'pcs', cost_price: 34000, sale_price: 46000, reorder_level: 6, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
-      { product_id: 3, category_id: 1, sku: 'NET-AP-06', product_name: 'Wi-Fi 6 Ceiling Access Point', unit: 'pcs', cost_price: 14000, sale_price: 21000, reorder_level: 10, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
-      { product_id: 4, category_id: 2, sku: 'STR-NVME-2T', product_name: 'NVMe Enterprise SSD 2TB', unit: 'pcs', cost_price: 22000, sale_price: 31500, reorder_level: 10, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
-      { product_id: 5, category_id: 2, sku: 'STR-NAS-4B', product_name: '4-Bay Rackmount NAS Enclosure', unit: 'pcs', cost_price: 68000, sale_price: 89000, reorder_level: 4, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
-      { product_id: 6, category_id: 3, sku: 'CMP-WS-16', product_name: 'Pro Workstation Tower i7/32GB', unit: 'pcs', cost_price: 145000, sale_price: 185000, reorder_level: 4, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
-      { product_id: 7, category_id: 3, sku: 'CMP-LT-14', product_name: 'Business Ultrabook 14-inch', unit: 'pcs', cost_price: 120000, sale_price: 155000, reorder_level: 5, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
-      { product_id: 8, category_id: 4, sku: 'ACC-DCK-01', product_name: 'USB-C Dual 4K Docking Station', unit: 'pcs', cost_price: 11500, sale_price: 17500, reorder_level: 12, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
-      { product_id: 9, category_id: 4, sku: 'ACC-UPS-15', product_name: '1500VA Line-Interactive UPS', unit: 'pcs', cost_price: 19500, sale_price: 27500, reorder_level: 8, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
-      { product_id: 10, category_id: 4, sku: 'ACC-CAB-305', product_name: 'Cat6A Shielded Cable Box 305m', unit: 'box', cost_price: 16000, sale_price: 23500, reorder_level: 6, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
+      { product_id: 1, category_id: 1, sub_category: 'Routers', supplier_name: 'Apex Tech Distributors', sku: 'NET-RTR-01', product_name: 'Enterprise Gigabit Router X4', unit: 'pcs', cost_price: 18500, sale_price: 26500, reorder_level: 8, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
+      { product_id: 2, category_id: 1, sub_category: 'Switches', supplier_name: 'Apex Tech Distributors', sku: 'NET-SWT-24', product_name: '24-Port Managed PoE Switch', unit: 'pcs', cost_price: 34000, sale_price: 46000, reorder_level: 6, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
+      { product_id: 3, category_id: 1, sub_category: 'Access Points', supplier_name: 'Apex Tech Distributors', sku: 'NET-AP-06', product_name: 'Wi-Fi 6 Ceiling Access Point', unit: 'pcs', cost_price: 14000, sale_price: 21000, reorder_level: 10, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
+      { product_id: 4, category_id: 2, sub_category: 'NVMe SSD', supplier_name: 'NextGen Peripherals', sku: 'STR-NVME-2T', product_name: 'NVMe Enterprise SSD 2TB', unit: 'pcs', cost_price: 22000, sale_price: 31500, reorder_level: 10, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
+      { product_id: 5, category_id: 2, sub_category: 'NAS Enclosures', supplier_name: 'NextGen Peripherals', sku: 'STR-NAS-4B', product_name: '4-Bay Rackmount NAS Enclosure', unit: 'pcs', cost_price: 68000, sale_price: 89000, reorder_level: 4, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
+      { product_id: 6, category_id: 3, sub_category: 'Workstations', supplier_name: 'Global Hardware Supply', sku: 'CMP-WS-16', product_name: 'Pro Workstation Tower i7/32GB', unit: 'pcs', cost_price: 145000, sale_price: 185000, reorder_level: 4, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
+      { product_id: 7, category_id: 3, sub_category: 'Laptops', supplier_name: 'Global Hardware Supply', sku: 'CMP-LT-14', product_name: 'Business Ultrabook 14-inch', unit: 'pcs', cost_price: 120000, sale_price: 155000, reorder_level: 5, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
+      { product_id: 8, category_id: 4, sub_category: 'Docking Stations', supplier_name: 'NextGen Peripherals', sku: 'ACC-DCK-01', product_name: 'USB-C Dual 4K Docking Station', unit: 'pcs', cost_price: 11500, sale_price: 17500, reorder_level: 12, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
+      { product_id: 9, category_id: 4, sub_category: 'Power & UPS', supplier_name: 'Apex Tech Distributors', sku: 'ACC-UPS-15', product_name: '1500VA Line-Interactive UPS', unit: 'pcs', cost_price: 19500, sale_price: 27500, reorder_level: 8, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
+      { product_id: 10, category_id: 4, sub_category: 'Cabling', supplier_name: 'Global Hardware Supply', sku: 'ACC-CAB-305', product_name: 'Cat6A Shielded Cable Box 305m', unit: 'box', cost_price: 16000, sale_price: 23500, reorder_level: 6, is_active: 1, created_at: '2026-11-01', updated_at: '2026-11-01' },
     ];
 
     this.suppliers = [

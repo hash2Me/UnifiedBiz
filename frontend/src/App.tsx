@@ -41,9 +41,12 @@ function PermissionGuard({ permission, children }: { permission: string; childre
 }
 
 function HomeRoute() {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   if (!user) {
     return <LandingPage />;
+  }
+  if (!hasPermission('dashboard.view') && hasPermission('inventory.view')) {
+    return <Navigate to="/inventory/products" replace />;
   }
   return (
     <AppLayout>

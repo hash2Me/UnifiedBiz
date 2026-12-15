@@ -703,7 +703,7 @@ var MirrorDatabase = class {
     grant(2, ["dashboard.view", "inventory.view", "inventory.manage", "purchasing.view", "purchasing.manage", "sales.view", "sales.manage", "reports.view"]);
     grant(3, ["dashboard.view", "hr.view", "hr.manage", "payroll.view", "payroll.manage", "reports.view"]);
     grant(4, ["dashboard.view", "sales.view", "purchasing.view", "payroll.view", "accounting.view", "accounting.manage", "reports.view"]);
-    grant(5, ["dashboard.view", "inventory.view", "sales.view", "purchasing.view", "reports.view"]);
+    grant(5, ["inventory.view"]);
     this.users = [
       { user_id: 1, role_id: 1, username: "admin", email: "admin@unifiedbiz.local", full_name: "Amina Farooq", password_hash: "$2b$10$NHxOV4BRswx3hmM52EgTL.lx7CeTjrSMr3r1VRK1nY5j3RyXvf.Ki", is_active: 1, created_at: "2026-11-01T09:00:00Z" },
       { user_id: 2, role_id: 2, username: "sales_lead", email: "sales@unifiedbiz.local", full_name: "Bilal Tariq", password_hash: "$2b$10$X05D/IviMCygSs7V20D4IOS4r7ouSG/VRu6aCuMIayuY2EVCu7uIO", is_active: 1, created_at: "2026-11-01T09:00:00Z" },
@@ -737,22 +737,22 @@ var MirrorDatabase = class {
       created_by: 1
     });
     this.categories = [
-      { category_id: 1, category_name: "Networking", description: "Enterprise routers, switches, and access points", is_active: 1 },
-      { category_id: 2, category_name: "Storage", description: "SSDs, NAS drives, and backup arrays", is_active: 1 },
-      { category_id: 3, category_name: "Computing", description: "Workstations, laptops, and mini servers", is_active: 1 },
-      { category_id: 4, category_name: "Accessories", description: "Docks, UPS units, and structured cabling", is_active: 1 }
+      { category_id: 1, category_name: "Networking", sub_category: "Routers & Switches", description: "Enterprise routers, switches, and access points", is_active: 1 },
+      { category_id: 2, category_name: "Storage", sub_category: "SSDs & NAS", description: "SSDs, NAS drives, and backup arrays", is_active: 1 },
+      { category_id: 3, category_name: "Computing", sub_category: "Workstations & Laptops", description: "Workstations, laptops, and mini servers", is_active: 1 },
+      { category_id: 4, category_name: "Accessories", sub_category: "Docks, UPS & Cabling", description: "Docks, UPS units, and structured cabling", is_active: 1 }
     ];
     this.products = [
-      { product_id: 1, category_id: 1, sku: "NET-RTR-01", product_name: "Enterprise Gigabit Router X4", unit: "pcs", cost_price: 18500, sale_price: 26500, reorder_level: 8, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
-      { product_id: 2, category_id: 1, sku: "NET-SWT-24", product_name: "24-Port Managed PoE Switch", unit: "pcs", cost_price: 34e3, sale_price: 46e3, reorder_level: 6, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
-      { product_id: 3, category_id: 1, sku: "NET-AP-06", product_name: "Wi-Fi 6 Ceiling Access Point", unit: "pcs", cost_price: 14e3, sale_price: 21e3, reorder_level: 10, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
-      { product_id: 4, category_id: 2, sku: "STR-NVME-2T", product_name: "NVMe Enterprise SSD 2TB", unit: "pcs", cost_price: 22e3, sale_price: 31500, reorder_level: 10, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
-      { product_id: 5, category_id: 2, sku: "STR-NAS-4B", product_name: "4-Bay Rackmount NAS Enclosure", unit: "pcs", cost_price: 68e3, sale_price: 89e3, reorder_level: 4, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
-      { product_id: 6, category_id: 3, sku: "CMP-WS-16", product_name: "Pro Workstation Tower i7/32GB", unit: "pcs", cost_price: 145e3, sale_price: 185e3, reorder_level: 4, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
-      { product_id: 7, category_id: 3, sku: "CMP-LT-14", product_name: "Business Ultrabook 14-inch", unit: "pcs", cost_price: 12e4, sale_price: 155e3, reorder_level: 5, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
-      { product_id: 8, category_id: 4, sku: "ACC-DCK-01", product_name: "USB-C Dual 4K Docking Station", unit: "pcs", cost_price: 11500, sale_price: 17500, reorder_level: 12, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
-      { product_id: 9, category_id: 4, sku: "ACC-UPS-15", product_name: "1500VA Line-Interactive UPS", unit: "pcs", cost_price: 19500, sale_price: 27500, reorder_level: 8, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
-      { product_id: 10, category_id: 4, sku: "ACC-CAB-305", product_name: "Cat6A Shielded Cable Box 305m", unit: "box", cost_price: 16e3, sale_price: 23500, reorder_level: 6, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" }
+      { product_id: 1, category_id: 1, sub_category: "Routers", supplier_name: "Apex Tech Distributors", sku: "NET-RTR-01", product_name: "Enterprise Gigabit Router X4", unit: "pcs", cost_price: 18500, sale_price: 26500, reorder_level: 8, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
+      { product_id: 2, category_id: 1, sub_category: "Switches", supplier_name: "Apex Tech Distributors", sku: "NET-SWT-24", product_name: "24-Port Managed PoE Switch", unit: "pcs", cost_price: 34e3, sale_price: 46e3, reorder_level: 6, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
+      { product_id: 3, category_id: 1, sub_category: "Access Points", supplier_name: "Apex Tech Distributors", sku: "NET-AP-06", product_name: "Wi-Fi 6 Ceiling Access Point", unit: "pcs", cost_price: 14e3, sale_price: 21e3, reorder_level: 10, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
+      { product_id: 4, category_id: 2, sub_category: "NVMe SSD", supplier_name: "NextGen Peripherals", sku: "STR-NVME-2T", product_name: "NVMe Enterprise SSD 2TB", unit: "pcs", cost_price: 22e3, sale_price: 31500, reorder_level: 10, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
+      { product_id: 5, category_id: 2, sub_category: "NAS Enclosures", supplier_name: "NextGen Peripherals", sku: "STR-NAS-4B", product_name: "4-Bay Rackmount NAS Enclosure", unit: "pcs", cost_price: 68e3, sale_price: 89e3, reorder_level: 4, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
+      { product_id: 6, category_id: 3, sub_category: "Workstations", supplier_name: "Global Hardware Supply", sku: "CMP-WS-16", product_name: "Pro Workstation Tower i7/32GB", unit: "pcs", cost_price: 145e3, sale_price: 185e3, reorder_level: 4, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
+      { product_id: 7, category_id: 3, sub_category: "Laptops", supplier_name: "Global Hardware Supply", sku: "CMP-LT-14", product_name: "Business Ultrabook 14-inch", unit: "pcs", cost_price: 12e4, sale_price: 155e3, reorder_level: 5, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
+      { product_id: 8, category_id: 4, sub_category: "Docking Stations", supplier_name: "NextGen Peripherals", sku: "ACC-DCK-01", product_name: "USB-C Dual 4K Docking Station", unit: "pcs", cost_price: 11500, sale_price: 17500, reorder_level: 12, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
+      { product_id: 9, category_id: 4, sub_category: "Power & UPS", supplier_name: "Apex Tech Distributors", sku: "ACC-UPS-15", product_name: "1500VA Line-Interactive UPS", unit: "pcs", cost_price: 19500, sale_price: 27500, reorder_level: 8, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" },
+      { product_id: 10, category_id: 4, sub_category: "Cabling", supplier_name: "Global Hardware Supply", sku: "ACC-CAB-305", product_name: "Cat6A Shielded Cable Box 305m", unit: "box", cost_price: 16e3, sale_price: 23500, reorder_level: 6, is_active: 1, created_at: "2026-11-01", updated_at: "2026-11-01" }
     ];
     this.suppliers = [
       { supplier_id: 1, supplier_name: "Indus Silicon Distributors", contact_person: "Kamran Siddiqui", email: "orders@indussilicon.example", phone: "+92-21-35550110", address: "I.I. Chundrigar Road, Karachi", is_active: 1 },
@@ -1218,6 +1218,7 @@ var dataService = {
     const rec = {
       category_id: mirrorDb.categories.length + 10,
       category_name: input.category_name.trim(),
+      sub_category: input.sub_category?.trim() || "",
       description: input.description?.trim() || "",
       is_active: 1
     };
@@ -1237,6 +1238,8 @@ var dataService = {
       return {
         ...p,
         category_name: cat?.category_name || "",
+        sub_category: p.sub_category || cat?.sub_category || "",
+        supplier_name: p.supplier_name || "",
         current_stock,
         stock_value: Math.round(current_stock * p.cost_price * 100) / 100
       };
@@ -1285,6 +1288,8 @@ var dataService = {
     const prod = {
       product_id: productId,
       category_id: Number(input.category_id),
+      sub_category: input.sub_category?.trim() || "",
+      supplier_name: input.supplier_name?.trim() || "",
       sku,
       product_name: input.product_name.trim(),
       unit: input.unit?.trim() || "pcs",
@@ -1348,6 +1353,8 @@ var dataService = {
     if (!prod) throw new AppError("Product not found.", 404, "NOT_FOUND");
     const oldVal = { sku: prod.sku, product_name: prod.product_name, cost_price: prod.cost_price, sale_price: prod.sale_price, reorder_level: prod.reorder_level, is_active: prod.is_active };
     if (input.category_id !== void 0) prod.category_id = Number(input.category_id);
+    if (input.sub_category !== void 0) prod.sub_category = input.sub_category.trim();
+    if (input.supplier_name !== void 0) prod.supplier_name = input.supplier_name.trim();
     if (input.product_name !== void 0) prod.product_name = input.product_name.trim();
     if (input.unit !== void 0) prod.unit = input.unit.trim();
     if (input.cost_price !== void 0) prod.cost_price = Number(input.cost_price);
@@ -3025,9 +3032,17 @@ inventoryRouter.post("/categories", requireAuth, requirePermission("inventory.ma
     next(err);
   }
 });
-inventoryRouter.get("/products", requireAuth, requirePermission("inventory.view"), async (_req, res, next) => {
+inventoryRouter.get("/products", requireAuth, requirePermission("inventory.view"), async (req, res, next) => {
   try {
-    res.json(await dataService.listProducts());
+    const products = await dataService.listProducts();
+    const canSeeCost = req.user?.permissions.includes("inventory.manage") || req.user?.permissions.includes("accounting.view");
+    if (!canSeeCost) {
+      res.json(
+        products.map(({ cost_price: _cp, stock_value: _sv, reorder_level: _rl, ...rest }) => rest)
+      );
+      return;
+    }
+    res.json(products);
   } catch (err) {
     next(err);
   }
