@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import { requireAuth, signAuthToken, type AuthenticatedRequest } from '../middleware/auth.ts';
 import { AppError } from '../middleware/errorHandler.ts';

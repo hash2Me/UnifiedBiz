@@ -29,9 +29,11 @@ export async function apiFetch<T = unknown>(path: string, options: RequestInit =
   if (!res.ok) {
     const errMsg =
       (data as { error?: string } | null)?.error ||
-      (res.status === 403
-        ? 'You do not have permission to perform this action.'
-        : 'Request failed. Please verify your inputs.');
+      (res.status >= 500
+        ? `Server error (${res.status}). Please try again later.`
+        : res.status === 403
+          ? 'You do not have permission to perform this action.'
+          : 'Request failed. Please verify your inputs.');
     throw new Error(errMsg);
   }
 

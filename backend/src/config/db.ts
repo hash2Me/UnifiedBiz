@@ -17,6 +17,7 @@ export const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  connectTimeout: 2500,
   decimalNumbers: true,
   timezone: 'Z',
 });
@@ -24,6 +25,15 @@ export const pool = mysql.createPool({
 let cachedEngine: 'mysql' | 'preview-mirror' | null = null;
 
 export async function checkMySqlConnection(): Promise<DbStatus> {
+  if (process.env.VERCEL && !process.env.DB_HOST && env.dbMode === 'auto') {
+    cachedEngine = 'preview-mirror';
+    return {
+      engine: 'preview-mirror',
+      connected: true,
+      database: env.dbName,
+      message: 'Running in-memory relational DBMS mirror on Vercel (DB_MODE=auto)',
+    };
+  }
   try {
     const conn = await pool.getConnection();
     try {

@@ -249,7 +249,7 @@ export function RegisterFirmPage() {
               {step === 1 && (
                 <>
                   <Input
-                    label="Firm / Organization Name *"
+                    label="Firm / Organization Name"
                     placeholder="e.g. Acme Traders Ltd."
                     value={firmName}
                     onChange={(e) => setFirmName(e.target.value)}
@@ -371,14 +371,14 @@ export function RegisterFirmPage() {
                 <>
                   <div className="grid-2">
                     <Input
-                      label="Admin Full Name *"
+                      label="Admin Full Name"
                       placeholder="e.g. Ayesha Khan"
                       value={adminFullName}
                       onChange={(e) => setAdminFullName(e.target.value)}
                       required
                     />
                     <Input
-                      label="Username *"
+                      label="Username"
                       placeholder="e.g. ayesha.admin"
                       value={adminUsername}
                       onChange={(e) => setAdminUsername(e.target.value)}
@@ -387,7 +387,7 @@ export function RegisterFirmPage() {
                   </div>
                   <div className="grid-2">
                     <Input
-                      label="Admin Email *"
+                      label="Admin Email"
                       type="email"
                       placeholder="ayesha@firm.com"
                       value={adminEmail}
@@ -395,7 +395,7 @@ export function RegisterFirmPage() {
                       required
                     />
                     <Input
-                      label="Password (min 6 chars) *"
+                      label="Password (min 6 chars)"
                       type="password"
                       placeholder="••••••••"
                       value={adminPassword}
@@ -424,11 +424,11 @@ export function RegisterFirmPage() {
                 )}
 
                 {step < 3 ? (
-                  <Button type="button" onClick={handleNext}>
+                  <Button key="next-btn" type="button" onClick={handleNext}>
                     Continue <ArrowRight size={15} />
                   </Button>
                 ) : (
-                  <Button type="submit" loading={submitting}>
+                  <Button key="submit-btn" type="submit" loading={submitting}>
                     Complete Registration <CheckCircle2 size={15} />
                   </Button>
                 )}

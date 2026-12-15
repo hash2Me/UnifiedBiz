@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
 import { isUsingMySql, pool } from '../config/db.ts';
 import { AppError } from '../middleware/errorHandler.ts';
