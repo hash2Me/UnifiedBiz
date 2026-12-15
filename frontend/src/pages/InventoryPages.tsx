@@ -60,6 +60,7 @@ export function ProductsPage() {
   const { hasPermission } = useAuth();
   const { showToast } = useToast();
   const canManage = hasPermission('inventory.manage');
+  const canSeeCost = canManage || hasPermission('accounting.view');
 
   const [tab, setTab] = useState<'products' | 'categories'>('products');
   const [products, setProducts] = useState<Product[]>([]);
@@ -266,14 +267,18 @@ export function ProductsPage() {
         </div>
       ),
     },
-    {
-      key: 'cost_price',
-      header: 'Cost Price',
-      align: 'right',
-      sortable: true,
-      sortValue: (r) => r.cost_price,
-      render: (r) => <span className="num">{formatCurrency(r.cost_price, currency)}</span>,
-    },
+    ...(canSeeCost
+      ? [
+          {
+            key: 'cost_price',
+            header: 'Cost Price',
+            align: 'right' as const,
+            sortable: true,
+            sortValue: (r: Product) => r.cost_price,
+            render: (r: Product) => <span className="num">{formatCurrency(r.cost_price, currency)}</span>,
+          },
+        ]
+      : []),
     {
       key: 'sale_price',
       header: 'Sale Price',
@@ -297,14 +302,18 @@ export function ProductsPage() {
         );
       },
     },
-    {
-      key: 'stock_value',
-      header: 'Stock Value',
-      align: 'right',
-      sortable: true,
-      sortValue: (r) => r.stock_value,
-      render: (r) => <span className="num">{formatCurrency(r.stock_value, currency)}</span>,
-    },
+    ...(canSeeCost
+      ? [
+          {
+            key: 'stock_value',
+            header: 'Stock Value',
+            align: 'right' as const,
+            sortable: true,
+            sortValue: (r: Product) => r.stock_value,
+            render: (r: Product) => <span className="num">{formatCurrency(r.stock_value, currency)}</span>,
+          },
+        ]
+      : []),
     {
       key: 'status',
       header: 'Status',
@@ -427,7 +436,11 @@ export function ProductsPage() {
                   </div>
                 </div>
                 <div className="entity-card-footer">
-                  <span className="num">Value: {formatCurrency(r.current_stock * r.cost_price, currency)}</span>
+                  <span className="num">
+                    {canSeeCost
+                      ? `Value: ${formatCurrency(r.current_stock * r.cost_price, currency)}`
+                      : `Reorder at: ${r.reorder_level} ${r.unit}`}
+                  </span>
                   {canManage && (
                     <div style={{ display: 'inline-flex', gap: '4px' }}>
                       <Button variant="ghost" size="sm" onClick={() => openEditProduct(r)}>
