@@ -80,7 +80,7 @@ export function EnvironmentPage() {
             </div>
             <div className="grid-2">
               <Input
-                label="Firm Name *"
+                label="Firm Name"
                 value={form.firmName}
                 onChange={(e) => setForm({ ...form, firmName: e.target.value })}
                 required

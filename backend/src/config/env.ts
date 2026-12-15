@@ -3,8 +3,14 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-// Ephemeral random fallback secret when JWT_SECRET is not provided in environment
-const fallbackJwtSecret = crypto.randomBytes(32).toString('hex');
+// Deterministic fallback secret on Vercel when JWT_SECRET is omitted so all serverless instances share the same key;
+// random ephemeral secret otherwise (always set JWT_SECRET in production).
+const fallbackJwtSecret = process.env.VERCEL
+  ? crypto
+      .createHash('sha256')
+      .update(process.env.VERCEL_PROJECT_ID || 'unifiedbiz-vercel-demo-secret')
+      .digest('hex')
+  : crypto.randomBytes(32).toString('hex');
 
 export const env = {
   port: Number(process.env.PORT) || 3000,

@@ -13,7 +13,7 @@ import mysql from "mysql2/promise";
 import crypto from "node:crypto";
 import dotenv from "dotenv";
 dotenv.config();
-var fallbackJwtSecret = crypto.randomBytes(32).toString("hex");
+var fallbackJwtSecret = process.env.VERCEL ? crypto.createHash("sha256").update(process.env.VERCEL_PROJECT_ID || "unifiedbiz-vercel-demo-secret").digest("hex") : crypto.randomBytes(32).toString("hex");
 var env = {
   port: Number(process.env.PORT) || 3e3,
   nodeEnv: process.env.NODE_ENV || "development",
