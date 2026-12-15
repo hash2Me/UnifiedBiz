@@ -19,6 +19,7 @@ import {
   Package,
   Receipt,
   Search,
+  Settings2,
   ShieldCheck,
   ShoppingBag,
   Sun,
@@ -98,6 +99,7 @@ const NAV_GROUPS: NavGroup[] = [
     section: 'Admin',
     items: [
       { label: 'Users & Roles', to: '/admin/users', permission: 'admin.users', icon: ShieldCheck },
+      { label: 'App Environment', to: '/admin/environment', permission: 'admin.users', icon: Settings2 },
       { label: 'Audit Log', to: '/admin/audit', permission: 'admin.audit', icon: History },
     ],
   },
@@ -122,12 +124,13 @@ const ROUTE_TITLES: Record<string, string> = {
   '/accounting/expenses': 'Expenses',
   '/reports': 'Financial Reports',
   '/admin/users': 'Users & Roles',
+  '/admin/environment': 'App Environment',
   '/admin/audit': 'Audit Log',
 };
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const { user, logout, hasPermission } = useAuth();
-  const { theme, toggleTheme, currency, setCurrency } = useTheme();
+  const { theme, toggleTheme, currency, setCurrency, environment } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -185,12 +188,33 @@ export function AppLayout({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  const visibleGroups = NAV_GROUPS.map((g) => ({
-    ...g,
-    items: g.items.filter((i) => hasPermission(i.permission)),
-  })).filter((g) => g.items.length > 0);
+  const SECTION_MODULE_MAP: Record<string, keyof typeof environment.enabledModules> = {
+    Sales: 'sales',
+    Inventory: 'inventory',
+    Purchasing: 'purchasing',
+    People: 'people',
+    Accounting: 'accounting',
+  };
 
-  const pageTitle = ROUTE_TITLES[location.pathname] || 'UnifiedBiz';
+  const visibleGroups = NAV_GROUPS.filter((g) => {
+    const modKey = SECTION_MODULE_MAP[g.section];
+    return !modKey || environment.enabledModules[modKey];
+  })
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => hasPermission(i.permission)),
+    }))
+    .filter((g) => g.items.length > 0);
+
+  const firmDisplayName = environment.firmName || 'UnifiedBiz';
+  const firmBadge = firmDisplayName
+    .split(' ')
+    .map((s) => s[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const pageTitle = ROUTE_TITLES[location.pathname] || firmDisplayName;
   const initials = (user?.fullName || 'U')
     .split(' ')
     .map((s) => s[0])
@@ -204,8 +228,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <aside className={`sidebar no-print ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-brand">
           <NavLink to="/" className="brand-mark" onClick={() => setMobileOpen(false)}>
-            <span className="brand-badge">UB</span>
-            {!collapsed && <span>UnifiedBiz</span>}
+            <span className="brand-badge">{firmBadge}</span>
+            {!collapsed && <span>{firmDisplayName}</span>}
           </NavLink>
           <Button
             variant="ghost"
@@ -259,7 +283,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <Menu size={18} />
             </Button>
             <div>
-              <Breadcrumb items={[{ label: 'UnifiedBiz', to: '/' }, { label: pageTitle }]} />
+              <Breadcrumb items={[{ label: firmDisplayName, to: '/' }, { label: pageTitle }]} />
             </div>
           </div>
 

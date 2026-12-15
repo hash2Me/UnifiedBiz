@@ -43,5 +43,27 @@ authRouter.post('/login', async (req, res, next) => {
 });
 
 authRouter.get('/me', requireAuth, (req: AuthenticatedRequest, res) => {
-  res.json({ user: req.user });
+  res.json({ user: req.user, environment: dataService.getFirmEnvironment() });
+});
+
+authRouter.post('/register-firm', async (req, res, next) => {
+  try {
+    const result = await dataService.registerFirm(req.body || {});
+    if (!result.authUser) {
+      throw new AppError('Unable to load newly created admin user.', 500, 'INTERNAL_ERROR');
+    }
+    const authUser = {
+      userId: result.authUser.userId,
+      roleId: result.authUser.roleId,
+      roleName: result.authUser.roleName,
+      username: result.authUser.username,
+      fullName: result.authUser.fullName,
+      email: result.authUser.email,
+      permissions: result.authUser.permissions,
+    };
+    const token = signAuthToken(authUser);
+    res.status(201).json({ token, user: authUser, environment: result.environment });
+  } catch (err) {
+    next(err);
+  }
 });

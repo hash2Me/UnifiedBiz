@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Lock } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, Input } from '../components/ui/index.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useToast } from '../context/ToastContext.tsx';
@@ -169,6 +169,13 @@ export function LoginPage() {
               <Lock size={15} /> Sign In
             </Button>
           </form>
+
+          <div style={{ marginTop: '14px', textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)' }}>
+            New firm?{' '}
+            <Link to="/register" style={{ color: 'var(--color-primary)', fontWeight: 600, textDecoration: 'none' }}>
+              Register your workspace &rarr;
+            </Link>
+          </div>
 
           <div style={{ marginTop: '22px', paddingTop: '16px', borderTop: '1px solid var(--border-color)' }}>
             <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>

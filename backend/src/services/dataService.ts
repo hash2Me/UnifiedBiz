@@ -18,6 +18,44 @@ async function withMySql<T>(userId: number | null, fn: (conn: PoolConnection) =>
   }
 }
 
+export interface FirmEnvironment {
+  firmName: string;
+  tagline: string;
+  industry: string;
+  contactEmail: string;
+  address: string;
+  taxId: string;
+  currency: string;
+  theme: 'light' | 'dark';
+  fiscalYearStart: string;
+  enabledModules: {
+    sales: boolean;
+    inventory: boolean;
+    purchasing: boolean;
+    people: boolean;
+    accounting: boolean;
+  };
+}
+
+let firmEnvironmentState: FirmEnvironment = {
+  firmName: 'UnifiedBiz',
+  tagline: 'Unified Business Operations',
+  industry: 'General',
+  contactEmail: 'admin@unifiedbiz.local',
+  address: '',
+  taxId: '',
+  currency: 'PKR',
+  theme: 'light',
+  fiscalYearStart: '07',
+  enabledModules: {
+    sales: true,
+    inventory: true,
+    purchasing: true,
+    people: true,
+    accounting: true,
+  },
+};
+
 export const dataService = {
   // ---------------- AUTH ----------------
   async findUserForLogin(identifier: string) {
@@ -1758,5 +1796,77 @@ export const dataService = {
       .slice(0, 4)
       .map((e) => ({ type: 'Employee', label: `${e.employee_code} · ${e.full_name}`, path: '/people/employees' }));
     return [...products, ...invoices, ...customers, ...employees].slice(0, 10);
+  },
+
+  getFirmEnvironment(): FirmEnvironment {
+    return firmEnvironmentState;
+  },
+
+  updateFirmEnvironment(patch: Partial<FirmEnvironment>): FirmEnvironment {
+    firmEnvironmentState = {
+      ...firmEnvironmentState,
+      ...patch,
+      firmName: patch.firmName !== undefined ? patch.firmName.trim() || 'UnifiedBiz' : firmEnvironmentState.firmName,
+      enabledModules: {
+        ...firmEnvironmentState.enabledModules,
+        ...(patch.enabledModules || {}),
+      },
+    };
+    return firmEnvironmentState;
+  },
+
+  async registerFirm(input: {
+    firmName: string;
+    industry?: string;
+    contactEmail?: string;
+    address?: string;
+    taxId?: string;
+    currency?: string;
+    theme?: 'light' | 'dark';
+    fiscalYearStart?: string;
+    enabledModules?: Partial<FirmEnvironment['enabledModules']>;
+    adminFullName: string;
+    adminUsername: string;
+    adminEmail: string;
+    adminPassword: string;
+  }) {
+    if (!input.firmName?.trim()) {
+      throw new AppError('Firm name is required.', 400, 'VALIDATION_ERROR');
+    }
+    if (!input.adminFullName?.trim() || !input.adminUsername?.trim() || !input.adminEmail?.trim()) {
+      throw new AppError('Admin full name, username, and email are required.', 400, 'VALIDATION_ERROR');
+    }
+    if (!input.adminPassword || input.adminPassword.length < 6) {
+      throw new AppError('Password must be at least 6 characters.', 400, 'VALIDATION_ERROR');
+    }
+
+    const created = await this.createUser({
+      role_id: 1,
+      username: input.adminUsername.trim(),
+      email: input.adminEmail.trim().toLowerCase(),
+      full_name: input.adminFullName.trim(),
+      password: input.adminPassword,
+    });
+
+    const environment = this.updateFirmEnvironment({
+      firmName: input.firmName.trim(),
+      industry: input.industry?.trim() || 'General',
+      contactEmail: input.contactEmail?.trim() || input.adminEmail.trim().toLowerCase(),
+      address: input.address?.trim() || '',
+      taxId: input.taxId?.trim() || '',
+      currency: input.currency || 'PKR',
+      theme: input.theme === 'dark' ? 'dark' : 'light',
+      fiscalYearStart: input.fiscalYearStart || '07',
+      enabledModules: {
+        sales: input.enabledModules?.sales ?? true,
+        inventory: input.enabledModules?.inventory ?? true,
+        purchasing: input.enabledModules?.purchasing ?? true,
+        people: input.enabledModules?.people ?? true,
+        accounting: input.enabledModules?.accounting ?? true,
+      },
+    });
+
+    const authUser = await this.findUserForLogin(input.adminEmail.trim().toLowerCase());
+    return { userId: created.user_id, authUser, environment };
   },
 };

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import { setAuthToken } from '../api/client.ts';
+import { apiFetch, setAuthToken } from '../api/client.ts';
 
 export interface SessionUser {
   userId: number;
@@ -15,6 +15,7 @@ interface AuthContextValue {
   user: SessionUser | null;
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
+  setSession: (token: string, user: SessionUser) => void;
   logout: () => void;
   hasPermission: (code: string) => boolean;
 }
@@ -26,20 +27,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
 
+  const setSession = useCallback((nextToken: string, nextUser: SessionUser) => {
+    setAuthToken(nextToken);
+    setToken(nextToken);
+    setUser(nextUser);
+  }, []);
+
   const login = useCallback(async (email: string, password: string) => {
-    const res = await fetch('/api/auth/login', {
+    const data = await apiFetch<{ token: string; user: SessionUser }>('/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || 'Sign-in failed');
-    }
-    setAuthToken(data.token);
-    setToken(data.token);
-    setUser(data.user);
-  }, []);
+    setSession(data.token, data.user);
+  }, [setSession]);
 
   const logout = useCallback(() => {
     setAuthToken(null);
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, hasPermission }}>
+    <AuthContext.Provider value={{ user, token, login, setSession, logout, hasPermission }}>
       {children}
     </AuthContext.Provider>
   );

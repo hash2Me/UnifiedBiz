@@ -106,10 +106,15 @@ export function LandingPage() {
             <a href="#roles">Team Access</a>
           </nav>
 
-          <Link to="/login" className="landing-btn-primary">
-            Sign In
-            <ArrowRight size={16} />
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Link to="/register" className="landing-btn-secondary">
+              Register Firm
+            </Link>
+            <Link to="/login" className="landing-btn-primary">
+              Sign In
+              <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -130,9 +135,12 @@ export function LandingPage() {
               that want clarity without juggling disconnected tools.
             </p>
             <div className="landing-hero-actions">
-              <Link to="/login" className="landing-btn-primary">
-                Launch Live Demo
+              <Link to="/register" className="landing-btn-primary">
+                Register Your Firm
                 <ArrowRight size={16} />
+              </Link>
+              <Link to="/login" className="landing-btn-secondary">
+                Launch Live Demo
               </Link>
               <a href="#adopt" className="landing-btn-secondary">
                 How a Firm Adopts It

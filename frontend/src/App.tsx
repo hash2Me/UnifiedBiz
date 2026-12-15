@@ -8,9 +8,11 @@ import { ChartOfAccountsPage, ExpensesPage, JournalEntriesPage } from './pages/A
 import { AuditLogPage, UsersRolesPage } from './pages/AdminPages.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
 import { NoPermissionPage, NotFoundPage } from './pages/GuardPages.tsx';
+import { EnvironmentPage } from './pages/EnvironmentPage.tsx';
 import { ProductsPage, StockPage } from './pages/InventoryPages.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
+import { RegisterFirmPage } from './pages/RegisterFirmPage.tsx';
 import {
   AttendancePage,
   DepartmentsPage,
@@ -56,6 +58,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterFirmPage />} />
       <Route path="/" element={<HomeRoute />} />
       <Route
         path="/sales/invoices"
@@ -233,6 +236,16 @@ function AppRoutes() {
           <ProtectedShell>
             <PermissionGuard permission="admin.audit">
               <AuditLogPage />
+            </PermissionGuard>
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/admin/environment"
+        element={
+          <ProtectedShell>
+            <PermissionGuard permission="admin.users">
+              <EnvironmentPage />
             </PermissionGuard>
           </ProtectedShell>
         }

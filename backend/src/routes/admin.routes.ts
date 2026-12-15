@@ -75,3 +75,11 @@ adminRouter.get('/audit-logs', requireAuth, requirePermission('admin.audit'), as
     next(err);
   }
 });
+
+adminRouter.get('/environment', requireAuth, (_req, res) => {
+  res.json(dataService.getFirmEnvironment());
+});
+
+adminRouter.put('/environment', requireAuth, requirePermission('admin.users'), (req, res) => {
+  res.json(dataService.updateFirmEnvironment(req.body || {}));
+});
