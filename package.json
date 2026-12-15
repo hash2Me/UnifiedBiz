@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx backend/src/server.ts",
-    "build": "vite build frontend",
+    "build": "vite build frontend && esbuild api/index.ts --bundle --platform=node --format=esm --outfile=api/bundle.mjs --packages=external",
     "start": "node backend/src/server.ts",
     "lint": "tsc --noEmit"
   },

@@ -3,13 +3,13 @@
   "buildCommand": "npm run build",
   "outputDirectory": "frontend/dist",
   "functions": {
-    "api/index.ts": {
+    "api/bundle.mjs": {
       "includeFiles": "docs/erd_printable.html"
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/erd-print", "destination": "/api" },
+    { "source": "/api/(.*)", "destination": "/api/bundle" },
+    { "source": "/erd-print", "destination": "/api/bundle" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
