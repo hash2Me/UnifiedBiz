@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Inbox, Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Inbox, LayoutGrid, Search, Table2 } from 'lucide-react';
 import { Button } from './Button.tsx';
 import { EmptyState, Skeleton } from './Feedback.tsx';
 
@@ -15,6 +15,8 @@ export interface Column<T> {
 export function DataTable<T>({
   rows,
   columns,
+  renderCard,
+  defaultView,
   loading = false,
   searchPlaceholder = 'Search...',
   searchKeys,
@@ -26,6 +28,8 @@ export function DataTable<T>({
 }: {
   rows: T[];
   columns: Array<Column<T>>;
+  renderCard?: (row: T) => ReactNode;
+  defaultView?: 'cards' | 'table';
   loading?: boolean;
   searchPlaceholder?: string;
   searchKeys?: Array<(row: T) => string>;
@@ -39,6 +43,9 @@ export function DataTable<T>({
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState<'cards' | 'table'>(
+    defaultView ?? (renderCard ? 'cards' : 'table'),
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -76,9 +83,11 @@ export function DataTable<T>({
     setPage(1);
   };
 
+  const activeView = renderCard ? viewMode : 'table';
+
   return (
     <div className="card">
-      {(searchKeys || filterSlot) && (
+      {(searchKeys || filterSlot || renderCard) && (
         <div className="table-toolbar">
           {searchKeys ? (
             <div className="table-search-wrap">
@@ -97,7 +106,27 @@ export function DataTable<T>({
           ) : (
             <div />
           )}
-          {filterSlot && <div className="table-filters">{filterSlot}</div>}
+          <div className="table-filters">
+            {filterSlot}
+            {renderCard && (
+              <div className="view-toggle" role="group" aria-label="View mode">
+                <button
+                  type="button"
+                  className={`view-toggle-btn ${activeView === 'cards' ? 'active' : ''}`}
+                  onClick={() => setViewMode('cards')}
+                >
+                  <LayoutGrid size={14} /> Cards
+                </button>
+                <button
+                  type="button"
+                  className={`view-toggle-btn ${activeView === 'table' ? 'active' : ''}`}
+                  onClick={() => setViewMode('table')}
+                >
+                  <Table2 size={14} /> Table
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -116,39 +145,49 @@ export function DataTable<T>({
         />
       ) : (
         <>
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  {columns.map((col) => (
-                    <th
-                      key={col.key}
-                      className={`${col.align === 'right' ? 'align-right' : ''} ${col.sortable ? 'sortable' : ''}`.trim()}
-                      onClick={col.sortable ? () => toggleSort(col.key) : undefined}
-                    >
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        {col.header}
-                        {col.sortable && sortKey === col.key && (
-                          sortDir === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />
-                        )}
-                      </span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {paged.map((row, idx) => (
-                  <tr key={idx}>
+          {activeView === 'cards' && renderCard ? (
+            <div className="entity-cards-grid">
+              {paged.map((row, idx) => (
+                <div key={idx} className="entity-card">
+                  {renderCard(row)}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
                     {columns.map((col) => (
-                      <td key={col.key} className={col.align === 'right' ? 'align-right' : undefined}>
-                        {col.render(row)}
-                      </td>
+                      <th
+                        key={col.key}
+                        className={`${col.align === 'right' ? 'align-right' : ''} ${col.sortable ? 'sortable' : ''}`.trim()}
+                        onClick={col.sortable ? () => toggleSort(col.key) : undefined}
+                      >
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          {col.header}
+                          {col.sortable && sortKey === col.key && (
+                            sortDir === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />
+                          )}
+                        </span>
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {paged.map((row, idx) => (
+                    <tr key={idx}>
+                      {columns.map((col) => (
+                        <td key={col.key} className={col.align === 'right' ? 'align-right' : undefined}>
+                          {col.render(row)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           {filtered.length > pageSize && (
             <div className="table-pagination">
               <span>

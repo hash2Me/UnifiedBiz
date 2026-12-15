@@ -206,6 +206,33 @@ export function CustomersPage() {
         loading={loading}
         searchPlaceholder="Search customers..."
         searchKeys={[(r) => r.customer_name, (r) => r.email, (r) => r.phone]}
+        renderCard={(r) => (
+          <>
+            <div className="entity-card-header">
+              <div>
+                <div className="entity-card-title">{r.customer_name}</div>
+                <div className="entity-card-subtitle">{r.email || r.phone || 'No contact info'}</div>
+              </div>
+              <Badge variant={r.outstanding_balance > 0 ? 'warning' : 'success'}>
+                {r.outstanding_balance > 0 ? 'Due' : 'Settled'}
+              </Badge>
+            </div>
+            <div className="entity-card-metrics">
+              <div>
+                <div className="entity-card-metric-label">Total Billed</div>
+                <div className="entity-card-metric-value num">{formatCurrency(r.total_invoiced, currency)}</div>
+              </div>
+              <div>
+                <div className="entity-card-metric-label">Receivable</div>
+                <div className="entity-card-metric-value num">{formatCurrency(r.outstanding_balance, currency)}</div>
+              </div>
+            </div>
+            <div className="entity-card-footer">
+              <span>{r.invoice_count} invoice{r.invoice_count === 1 ? '' : 's'}</span>
+              <span className="num">Paid: {formatCurrency(r.total_paid, currency)}</span>
+            </div>
+          </>
+        )}
       />
 
       <SlideOver
@@ -506,6 +533,41 @@ export function SalesInvoicesPage() {
           loading={loading}
           searchPlaceholder="Search invoice number or customer..."
           searchKeys={[(r) => r.invoice_number, (r) => r.customer_name]}
+          renderCard={(r) => {
+            const v: Record<string, 'success' | 'warning' | 'danger' | 'neutral'> = {
+              paid: 'success',
+              partial: 'warning',
+              unpaid: 'danger',
+              cancelled: 'neutral',
+            };
+            return (
+              <>
+                <div className="entity-card-header">
+                  <div>
+                    <div className="entity-card-title num">{r.invoice_number}</div>
+                    <div className="entity-card-subtitle">{r.customer_name}</div>
+                  </div>
+                  <Badge variant={v[r.status] || 'neutral'}>{r.status}</Badge>
+                </div>
+                <div className="entity-card-metrics">
+                  <div>
+                    <div className="entity-card-metric-label">Total</div>
+                    <div className="entity-card-metric-value num">{formatCurrency(r.total_amount, currency)}</div>
+                  </div>
+                  <div>
+                    <div className="entity-card-metric-label">Paid</div>
+                    <div className="entity-card-metric-value num">{formatCurrency(r.paid_amount, currency)}</div>
+                  </div>
+                </div>
+                <div className="entity-card-footer">
+                  <span>{formatDate(r.invoice_date)}</span>
+                  <Button variant="ghost" size="sm" onClick={() => setPrintInvoice(r)}>
+                    <Eye size={14} /> View / Print
+                  </Button>
+                </div>
+              </>
+            );
+          }}
           filterSlot={
             <select
               value={statusFilter}
@@ -1019,6 +1081,30 @@ export function PaymentsPage() {
         loading={loading}
         searchPlaceholder="Search invoice, customer, or reference..."
         searchKeys={[(r) => r.invoice_number, (r) => r.customer_name, (r) => r.reference_no]}
+        renderCard={(r) => (
+          <>
+            <div className="entity-card-header">
+              <div>
+                <div className="entity-card-title">{r.customer_name}</div>
+                <div className="entity-card-subtitle num">Invoice {r.invoice_number}</div>
+              </div>
+              <Badge variant="info">{r.payment_method.replace('_', ' ')}</Badge>
+            </div>
+            <div className="entity-card-metrics">
+              <div>
+                <div className="entity-card-metric-label">Amount</div>
+                <div className="entity-card-metric-value num">{formatCurrency(r.amount, currency)}</div>
+              </div>
+              <div>
+                <div className="entity-card-metric-label">Reference</div>
+                <div className="entity-card-metric-value num">{r.reference_no || '—'}</div>
+              </div>
+            </div>
+            <div className="entity-card-footer">
+              <span>{formatDate(r.payment_date)}</span>
+            </div>
+          </>
+        )}
       />
 
       <SlideOver

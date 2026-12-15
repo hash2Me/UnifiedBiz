@@ -189,6 +189,25 @@ export function DepartmentsPage() {
         loading={loading}
         searchPlaceholder="Search departments..."
         searchKeys={[(r) => r.department_name, (r) => r.description]}
+        renderCard={(r) => {
+          const headcount = employees.filter((e) => e.department_id === r.department_id && e.is_active === 1).length;
+          return (
+            <>
+              <div className="entity-card-header">
+                <div>
+                  <div className="entity-card-title">{r.department_name}</div>
+                  <div className="entity-card-subtitle">{r.description || 'No description'}</div>
+                </div>
+                <Badge variant={r.is_active === 1 ? 'success' : 'neutral'}>
+                  {r.is_active === 1 ? 'Active' : 'Inactive'}
+                </Badge>
+              </div>
+              <div className="entity-card-footer">
+                <span className="num">{headcount} active employee{headcount === 1 ? '' : 's'}</span>
+              </div>
+            </>
+          );
+        }}
       />
 
       <SlideOver
@@ -502,6 +521,39 @@ export function EmployeesPage() {
           loading={loading}
           searchPlaceholder="Search employee code, name, or department..."
           searchKeys={[(r) => r.employee_code, (r) => r.full_name, (r) => r.department_name, (r) => r.designation]}
+          renderCard={(r) => (
+            <>
+              <div className="entity-card-header">
+                <div>
+                  <div className="entity-card-title">{r.full_name}</div>
+                  <div className="entity-card-subtitle num">{r.employee_code} · {r.designation}</div>
+                </div>
+                <Badge variant={r.is_active === 1 ? 'success' : 'neutral'}>
+                  {r.is_active === 1 ? 'Active' : 'Inactive'}
+                </Badge>
+              </div>
+              <div className="entity-card-metrics">
+                <div>
+                  <div className="entity-card-metric-label">Department</div>
+                  <div className="entity-card-metric-value">{r.department_name}</div>
+                </div>
+                <div>
+                  <div className="entity-card-metric-label">Hired</div>
+                  <div className="entity-card-metric-value">{formatDate(r.hire_date)}</div>
+                </div>
+              </div>
+              {canManage && (
+                <div className="entity-card-footer">
+                  <Button variant="ghost" size="sm" onClick={() => openEditEmployee(r)}>
+                    <Edit2 size={14} /> Edit
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => setDeactivateTarget(r)}>
+                    {r.is_active === 1 ? 'Deactivate' : 'Restore'}
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
         />
       ) : (
         <DataTable
@@ -510,6 +562,31 @@ export function EmployeesPage() {
           loading={loading}
           searchPlaceholder="Search loans by employee..."
           searchKeys={[(r) => r.employee_code, (r) => r.full_name, (r) => r.reason]}
+          renderCard={(r) => (
+            <>
+              <div className="entity-card-header">
+                <div>
+                  <div className="entity-card-title">{r.full_name}</div>
+                  <div className="entity-card-subtitle num">{r.employee_code}</div>
+                </div>
+                <Badge variant={r.status === 'active' ? 'warning' : 'success'}>{r.status}</Badge>
+              </div>
+              <div className="entity-card-metrics">
+                <div>
+                  <div className="entity-card-metric-label">Principal</div>
+                  <div className="entity-card-metric-value num">{formatCurrency(r.principal_amount, currency)}</div>
+                </div>
+                <div>
+                  <div className="entity-card-metric-label">Remaining</div>
+                  <div className="entity-card-metric-value num">{formatCurrency(r.remaining_balance, currency)}</div>
+                </div>
+              </div>
+              <div className="entity-card-footer">
+                <span>Issued {formatDate(r.loan_date)}</span>
+                <span className="num">Monthly: {formatCurrency(r.monthly_installment, currency)}</span>
+              </div>
+            </>
+          )}
         />
       )}
 
@@ -961,6 +1038,53 @@ export function SalaryStructuresPage() {
         loading={loading}
         searchPlaceholder="Search employee..."
         searchKeys={[(r) => r.employee_code, (r) => r.full_name, (r) => r.department_name]}
+        renderCard={(r) => {
+          const allowances = r.house_allowance + r.transport_allowance + r.medical_allowance;
+          const gross = r.basic_salary + allowances;
+          return (
+            <>
+              <div className="entity-card-header">
+                <div>
+                  <div className="entity-card-title">{r.full_name}</div>
+                  <div className="entity-card-subtitle num">{r.employee_code} · {r.department_name}</div>
+                </div>
+                <Badge variant="info">{r.tax_rate}% Tax</Badge>
+              </div>
+              <div className="entity-card-metrics">
+                <div>
+                  <div className="entity-card-metric-label">Basic</div>
+                  <div className="entity-card-metric-value num">{formatCurrency(r.basic_salary, currency)}</div>
+                </div>
+                <div>
+                  <div className="entity-card-metric-label">Base Gross</div>
+                  <div className="entity-card-metric-value num">{formatCurrency(gross, currency)}</div>
+                </div>
+              </div>
+              {canManage && (
+                <div className="entity-card-footer">
+                  <span className="num">Allowances: {formatCurrency(allowances, currency)}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditing(r);
+                      setForm({
+                        basic_salary: String(r.basic_salary),
+                        house_allowance: String(r.house_allowance),
+                        transport_allowance: String(r.transport_allowance),
+                        medical_allowance: String(r.medical_allowance),
+                        tax_rate: String(r.tax_rate),
+                        effective_from: r.effective_from,
+                      });
+                    }}
+                  >
+                    <Edit2 size={13} /> Edit
+                  </Button>
+                </div>
+              )}
+            </>
+          );
+        }}
       />
 
       <SlideOver
@@ -1281,6 +1405,47 @@ export function PayrollPage() {
           loading={loading}
           searchPlaceholder="Search employee in payroll..."
           searchKeys={[(r) => r.employee_code, (r) => r.full_name, (r) => r.department_name]}
+          renderCard={(r) => {
+            const v = r.status === 'locked' ? 'info' : r.status === 'approved' ? 'success' : 'warning';
+            return (
+              <>
+                <div className="entity-card-header">
+                  <div>
+                    <div className="entity-card-title">{r.full_name}</div>
+                    <div className="entity-card-subtitle num">{r.employee_code} · {r.department_name}</div>
+                  </div>
+                  <Badge variant={v}>{r.status}</Badge>
+                </div>
+                <div className="entity-card-metrics">
+                  <div>
+                    <div className="entity-card-metric-label">Net Pay</div>
+                    <div className="entity-card-metric-value num">{formatCurrency(r.net_salary, currency)}</div>
+                  </div>
+                  <div>
+                    <div className="entity-card-metric-label">Bonuses</div>
+                    <div className="entity-card-metric-value num">{formatCurrency(r.bonuses_total, currency)}</div>
+                  </div>
+                </div>
+                <div className="entity-card-footer">
+                  <div style={{ display: 'inline-flex', gap: '4px' }}>
+                    {canManage && r.status === 'draft' && (
+                      <Button variant="secondary" size="sm" onClick={() => transitionRow(r.payroll_id, 'approve')}>
+                        <Check size={13} /> Approve
+                      </Button>
+                    )}
+                    {canManage && r.status === 'approved' && (
+                      <Button variant="secondary" size="sm" onClick={() => transitionRow(r.payroll_id, 'lock')}>
+                        <Lock size={13} /> Lock
+                      </Button>
+                    )}
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => setPayslip(r)}>
+                    <Printer size={13} /> Payslip
+                  </Button>
+                </div>
+              </>
+            );
+          }}
         />
       </div>
 

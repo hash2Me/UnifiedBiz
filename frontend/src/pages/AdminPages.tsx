@@ -218,6 +218,25 @@ export function UsersRolesPage() {
           loading={loading}
           searchPlaceholder="Search users..."
           searchKeys={[(r) => r.full_name, (r) => r.email, (r) => r.role_name]}
+          renderCard={(r) => (
+            <>
+              <div className="entity-card-header">
+                <div>
+                  <div className="entity-card-title">{r.full_name}</div>
+                  <div className="entity-card-subtitle">{r.email}</div>
+                </div>
+                <Badge variant={r.is_active === 1 ? 'success' : 'neutral'}>
+                  {r.is_active === 1 ? 'Active' : 'Disabled'}
+                </Badge>
+              </div>
+              <div className="entity-card-footer">
+                <Badge variant="info">{r.role_name}</Badge>
+                <Button variant="ghost" size="sm" onClick={() => toggleUserStatus(r)}>
+                  {r.is_active === 1 ? 'Disable' : 'Enable'}
+                </Button>
+              </div>
+            </>
+          )}
         />
       ) : (
         <Card>
@@ -397,6 +416,30 @@ export function AuditLogPage() {
         loading={loading}
         searchPlaceholder="Search actor or table..."
         searchKeys={[(r) => r.full_name, (r) => r.table_name, (r) => String(r.record_id)]}
+        renderCard={(r) => {
+          const v = r.action === 'DELETE' ? 'danger' : r.action === 'UPDATE' ? 'warning' : 'success';
+          return (
+            <>
+              <div className="entity-card-header">
+                <div>
+                  <div className="entity-card-title num">
+                    {r.table_name} #{r.record_id}
+                  </div>
+                  <div className="entity-card-subtitle">
+                    {r.full_name || r.username || 'System'}
+                  </div>
+                </div>
+                <Badge variant={v}>{r.action}</Badge>
+              </div>
+              <div className="entity-card-footer">
+                <span>{formatDate(r.changed_at)}</span>
+                <Button variant="ghost" size="sm" onClick={() => setSelected(r)}>
+                  <Eye size={14} /> Inspect Diff
+                </Button>
+              </div>
+            </>
+          );
+        }}
         filterSlot={
           <>
             <select

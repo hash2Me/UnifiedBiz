@@ -384,6 +384,30 @@ export function ExpensesPage() {
         loading={loading}
         searchPlaceholder="Search vendor or description..."
         searchKeys={[(r) => r.vendor_name, (r) => r.description, (r) => r.expense_account_name]}
+        renderCard={(r) => (
+          <>
+            <div className="entity-card-header">
+              <div>
+                <div className="entity-card-title">{r.vendor_name || r.expense_account_name}</div>
+                <div className="entity-card-subtitle">{r.description}</div>
+              </div>
+              <Badge variant="danger">{r.expense_account_name}</Badge>
+            </div>
+            <div className="entity-card-metrics">
+              <div>
+                <div className="entity-card-metric-label">Amount</div>
+                <div className="entity-card-metric-value num">{formatCurrency(r.amount, currency)}</div>
+              </div>
+              <div>
+                <div className="entity-card-metric-label">Paid From</div>
+                <div className="entity-card-metric-value">{r.payment_account_name}</div>
+              </div>
+            </div>
+            <div className="entity-card-footer">
+              <span>{formatDate(r.expense_date)}</span>
+            </div>
+          </>
+        )}
       />
 
       <SlideOver

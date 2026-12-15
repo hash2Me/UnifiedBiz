@@ -403,6 +403,47 @@ export function ProductsPage() {
           loading={loading}
           searchPlaceholder="Search by SKU or product name..."
           searchKeys={[(r) => r.sku, (r) => r.product_name, (r) => r.category_name]}
+          renderCard={(r) => {
+            const isLow = r.is_active === 1 && r.current_stock <= r.reorder_level;
+            return (
+              <>
+                <div className="entity-card-header">
+                  <div>
+                    <div className="entity-card-title">{r.product_name}</div>
+                    <div className="entity-card-subtitle num">{r.sku} · {r.category_name}</div>
+                  </div>
+                  <Badge variant={r.is_active !== 1 ? 'neutral' : isLow ? 'danger' : 'success'}>
+                    {r.is_active !== 1 ? 'Inactive' : isLow ? 'Low Stock' : 'In Stock'}
+                  </Badge>
+                </div>
+                <div className="entity-card-metrics">
+                  <div>
+                    <div className="entity-card-metric-label">Sale Price</div>
+                    <div className="entity-card-metric-value num">{formatCurrency(r.sale_price, currency)}</div>
+                  </div>
+                  <div>
+                    <div className="entity-card-metric-label">On Hand</div>
+                    <div className="entity-card-metric-value num">{r.current_stock} {r.unit}</div>
+                  </div>
+                </div>
+                <div className="entity-card-footer">
+                  <span className="num">Value: {formatCurrency(r.current_stock * r.cost_price, currency)}</span>
+                  {canManage && (
+                    <div style={{ display: 'inline-flex', gap: '4px' }}>
+                      <Button variant="ghost" size="sm" onClick={() => openEditProduct(r)}>
+                        <Edit2 size={13} /> Edit
+                      </Button>
+                      {r.is_active === 1 && (
+                        <Button variant="ghost" size="sm" onClick={() => setDeactivateTarget(r)}>
+                          Deactivate
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </>
+            );
+          }}
           filterSlot={
             <>
               <select
@@ -444,6 +485,25 @@ export function ProductsPage() {
           loading={loading}
           searchPlaceholder="Search categories..."
           searchKeys={[(r) => r.category_name, (r) => r.description]}
+          renderCard={(r) => {
+            const count = products.filter((p) => p.category_id === r.category_id).length;
+            return (
+              <>
+                <div className="entity-card-header">
+                  <div>
+                    <div className="entity-card-title">{r.category_name}</div>
+                    <div className="entity-card-subtitle">{r.description || 'No description'}</div>
+                  </div>
+                  <Badge variant={r.is_active === 1 ? 'success' : 'neutral'}>
+                    {r.is_active === 1 ? 'Active' : 'Inactive'}
+                  </Badge>
+                </div>
+                <div className="entity-card-footer">
+                  <span className="num">{count} product{count === 1 ? '' : 's'}</span>
+                </div>
+              </>
+            );
+          }}
         />
       )}
 
@@ -783,6 +843,33 @@ export function StockPage() {
         loading={loading}
         searchPlaceholder="Search by SKU, product, or notes..."
         searchKeys={[(r) => r.sku, (r) => r.product_name, (r) => r.notes]}
+        renderCard={(r) => (
+          <>
+            <div className="entity-card-header">
+              <div>
+                <div className="entity-card-title">{r.product_name}</div>
+                <div className="entity-card-subtitle num">{r.sku}</div>
+              </div>
+              <Badge variant={r.quantity_change >= 0 ? 'success' : 'warning'}>{r.movement_type}</Badge>
+            </div>
+            <div className="entity-card-metrics">
+              <div>
+                <div className="entity-card-metric-label">Qty Change</div>
+                <div className="entity-card-metric-value num">
+                  {r.quantity_change > 0 ? `+${r.quantity_change}` : r.quantity_change}
+                </div>
+              </div>
+              <div>
+                <div className="entity-card-metric-label">Unit Cost</div>
+                <div className="entity-card-metric-value num">{formatCurrency(r.unit_cost, currency)}</div>
+              </div>
+            </div>
+            <div className="entity-card-footer">
+              <span>{formatDate(r.created_at)}</span>
+              <span>{r.notes || '—'}</span>
+            </div>
+          </>
+        )}
         filterSlot={
           <select
             value={typeFilter}

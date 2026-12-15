@@ -154,6 +154,36 @@ export function SuppliersPage() {
         loading={loading}
         searchPlaceholder="Search suppliers..."
         searchKeys={[(r) => r.supplier_name, (r) => r.contact_person, (r) => r.email]}
+        renderCard={(r) => (
+          <>
+            <div className="entity-card-header">
+              <div>
+                <div className="entity-card-title">{r.supplier_name}</div>
+                <div className="entity-card-subtitle">{r.contact_person || 'No primary contact'}</div>
+              </div>
+              <Badge variant={r.is_active === 1 ? 'success' : 'neutral'}>
+                {r.is_active === 1 ? 'Active' : 'Inactive'}
+              </Badge>
+            </div>
+            <div className="entity-card-metrics">
+              <div>
+                <div className="entity-card-metric-label">Phone</div>
+                <div className="entity-card-metric-value num">{r.phone || '—'}</div>
+              </div>
+              <div>
+                <div className="entity-card-metric-label">Email</div>
+                <div className="entity-card-metric-value" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {r.email || '—'}
+                </div>
+              </div>
+            </div>
+            {r.address && (
+              <div className="entity-card-footer">
+                <span>{r.address}</span>
+              </div>
+            )}
+          </>
+        )}
       />
 
       <SlideOver
@@ -397,6 +427,36 @@ export function PurchasesPage() {
         loading={loading}
         searchPlaceholder="Search PO number or supplier..."
         searchKeys={[(r) => r.po_number, (r) => r.supplier_name, (r) => r.notes]}
+        renderCard={(r) => {
+          const variant = r.status === 'paid' ? 'success' : r.status === 'partial' ? 'warning' : 'info';
+          return (
+            <>
+              <div className="entity-card-header">
+                <div>
+                  <div className="entity-card-title num">{r.po_number}</div>
+                  <div className="entity-card-subtitle">{r.supplier_name}</div>
+                </div>
+                <Badge variant={variant}>{r.status}</Badge>
+              </div>
+              <div className="entity-card-metrics">
+                <div>
+                  <div className="entity-card-metric-label">Total</div>
+                  <div className="entity-card-metric-value num">{formatCurrency(r.total_amount, currency)}</div>
+                </div>
+                <div>
+                  <div className="entity-card-metric-label">Paid</div>
+                  <div className="entity-card-metric-value num">{formatCurrency(r.paid_amount, currency)}</div>
+                </div>
+              </div>
+              <div className="entity-card-footer">
+                <span>{formatDate(r.purchase_date)}</span>
+                <Button variant="ghost" size="sm" onClick={() => setViewing(r)}>
+                  <Eye size={14} /> View
+                </Button>
+              </div>
+            </>
+          );
+        }}
       />
 
       {/* Receive Purchase Builder SlideOver */}
